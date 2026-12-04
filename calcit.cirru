@@ -169,14 +169,18 @@
             js-ffi.contract/expect-string |FileReader-base64 $ js-await $ new js/Promise
               fn (resolve reject)
                 let
-                    reader $ unsafe-coerce (new js/FileReader) 'genai.main/FileReaderHost
+                    reader $ js-cast (new js/FileReader) 'genai.main/FileReaderHost
                   set! (.-onload reader)
                     fn (e)
                       match
                         js-nullish->option $ .-result reader
                         (:none) (reject "|FileReader completed without a data URL")
                         (:some data-url)
-                          resolve $ .unwrap $ nth (split data-url |,) 1
+                          if (.includes? data-url |,)
+                            resolve $ .unwrap-or
+                              nth (split data-url |,) 1
+                              , |
+                            reject |Invalid-FileReader-data-URL
                       , &unit
                   set! (.-onerror reader)
                     fn (e) (reject e) &unit
@@ -1106,14 +1110,14 @@
           :schema $ quote $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
         'new-client $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client (api-key)
-            unsafe-coerce
+            js-cast
               new GoogleGenAI $ js-object $ :apiKey api-key
               , 'genai.sdk/GoogleClientHost
           :examples $ []
           :schema $ quote $ Fn String (-> GoogleClientHost) (:features :js-ffi)
         'new-client-with-base-url $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client-with-base-url (api-key base-url)
-            unsafe-coerce
+            js-cast
               new GoogleGenAI $ js-object (:apiKey api-key)
                 :httpOptions $ js-object $ :baseUrl base-url
               , 'genai.sdk/GoogleClientHost
@@ -1121,7 +1125,7 @@
           :schema $ quote $ Fn String String (-> GoogleClientHost) (:features :js-ffi)
         'new-client-with-options $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client-with-options (options)
-            unsafe-coerce
+            js-cast
               new GoogleGenAI $ js-object
                 :apiKey $ option->js $ :api-key options
                 :vertexai $ option->js $ :vertexai options
