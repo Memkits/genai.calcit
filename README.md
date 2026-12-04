@@ -4,7 +4,7 @@
 
 ## 使用者影响
 
-候选 0.0.9 升级到 Calcit 0.58.2。Web 读取空文件时返回空 base64，不再因空片段而挂起；格式异常的读取结果会报错。FileReader 使用受检宿主转换，其他 SDK 构造器边界保持原样。
+候选 0.0.9 升级到 Calcit 0.58.2。Web 读取空文件时返回空 base64，不再因空片段而挂起；格式异常的读取结果会报错。FileReader 和 SDK 客户端构造使用受检宿主转换；若客户端缺少声明的模块字段会及早报错，检查只保证字段存在。
 
 `chat-send-message!` 等待 SDK 异步响应后返回 `GenerateResponseHost`；调用方应继续使用 `js-await`，可直接交给 `extract-text`。直接调用 `ChatHost.sendMessage` 时同样需要等待结果；消息输入仍保持原有开放合同。
 直接调用 `ChatsHost.create` 时请传入 SDK 请求对象（`JsObject`）；`chats-create` 的调用方式不变。

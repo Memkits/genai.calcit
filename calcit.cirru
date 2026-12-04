@@ -1110,14 +1110,14 @@
           :schema $ quote $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
         'new-client $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client (api-key)
-            unsafe-coerce
+            js-cast
               new GoogleGenAI $ js-object $ :apiKey api-key
               , 'genai.sdk/GoogleClientHost
           :examples $ []
           :schema $ quote $ Fn String (-> GoogleClientHost) (:features :js-ffi)
         'new-client-with-base-url $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client-with-base-url (api-key base-url)
-            unsafe-coerce
+            js-cast
               new GoogleGenAI $ js-object (:apiKey api-key)
                 :httpOptions $ js-object $ :baseUrl base-url
               , 'genai.sdk/GoogleClientHost
@@ -1125,7 +1125,7 @@
           :schema $ quote $ Fn String String (-> GoogleClientHost) (:features :js-ffi)
         'new-client-with-options $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client-with-options (options)
-            unsafe-coerce
+            js-cast
               new GoogleGenAI $ js-object
                 :apiKey $ option->js $ :api-key options
                 :vertexai $ option->js $ :vertexai options

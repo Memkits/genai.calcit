@@ -83,3 +83,18 @@ assert.equal(chunkTextField({ candidates: [{ content: { parts: [null] } }], prom
 assert.equal(chunkThinkingField({ candidates: [{ content: { parts: [{ text: "x", thought: null }] } }] }), false);
 assert.equal(some(chunkTextField({ promptFeedback: { blockReason: "SAFETY" } })), "SAFETY");
 console.log("Model and interaction async responses passed");
+
+// Construct the real SDK locally; no request is sent or real credential used.
+const { ClientOptions, new_client, new_client_with_base_url, new_client_with_options } = await import("../js-out/genai.sdk.mjs");
+const apiKey = core._PCT__$o__$o_(core.Option, core.newTag("some"), "synthetic-local-only");
+const clientOptions = core._$n__PCT__$M_(ClientOptions,
+  core.newTag("api-key"), apiKey,
+  ...["vertexai", "project", "location", "api-version", "http-options"].flatMap((name) => [core.newTag(name), none]));
+for (const client of [
+  new_client("synthetic-local-only"),
+  new_client_with_base_url("synthetic-local-only", "http://127.0.0.1:1"),
+  new_client_with_options(clientOptions),
+]) {
+  for (const field of ["caches", "chats", "files", "models", "interactions"]) assert.ok(field in client);
+}
+console.log("Real SDK client constructors expose the checked capabilities");
