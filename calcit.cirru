@@ -169,14 +169,18 @@
             js-ffi.contract/expect-string |FileReader-base64 $ js-await $ new js/Promise
               fn (resolve reject)
                 let
-                    reader $ unsafe-coerce (new js/FileReader) 'genai.main/FileReaderHost
+                    reader $ js-cast (new js/FileReader) 'genai.main/FileReaderHost
                   set! (.-onload reader)
                     fn (e)
                       match
                         js-nullish->option $ .-result reader
                         (:none) (reject "|FileReader completed without a data URL")
                         (:some data-url)
-                          resolve $ .unwrap $ nth (split data-url |,) 1
+                          if (.includes? data-url |,)
+                            resolve $ .unwrap-or
+                              nth (split data-url |,) 1
+                              , |
+                            reject |Invalid-FileReader-data-URL
                       , &unit
                   set! (.-onerror reader)
                     fn (e) (reject e) &unit

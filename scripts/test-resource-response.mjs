@@ -64,3 +64,24 @@ for (const [name, call] of [
   await assert.rejects(call({ files: { [name]: () => Promise.reject(new Error(`${name} offline`)) } }), new RegExp(`${name} offline`));
 }
 console.log("Cache and file requests, host identity, pagination and rejection passed");
+
+// Exercise the browser FileReader boundary without reading a real file.
+const { read_as_base64 } = await import("../js-out/genai.main.mjs");
+const originalFileReader = globalThis.FileReader;
+class FixtureFileReader {
+  constructor() { this.onload = null; this.onerror = null; this.result = null; }
+  readAsDataURL(file) {
+    this.result = file.dataUrl;
+    queueMicrotask(() => this.onload({}));
+  }
+}
+globalThis.FileReader = FixtureFileReader;
+try {
+  assert.equal(await read_as_base64({ dataUrl: "data:application/octet-stream;base64," }), "");
+  assert.equal(await read_as_base64({ dataUrl: "data:application/octet-stream;base64,AAF/gP8=" }), "AAF/gP8=");
+  await assert.rejects(read_as_base64({ dataUrl: "invalid-data-url" }), (error) => error === "Invalid-FileReader-data-URL");
+} finally {
+  if (originalFileReader === undefined) delete globalThis.FileReader;
+  else globalThis.FileReader = originalFileReader;
+}
+console.log("FileReader empty, binary and invalid data URLs passed");
