@@ -4,7 +4,7 @@
 
 ## 使用者影响
 
-候选 0.0.9 升级到 Calcit 0.58.2。Web 读取空文件时返回空 base64，不再因空片段而挂起；格式异常的读取结果会报错。FileReader 和 SDK 客户端构造使用受检宿主转换；若客户端缺少声明的模块字段会及早报错，检查只保证字段存在。
+候选 0.0.9 升级到 Calcit 0.60.1。Web 读取空文件时返回空 base64，不再因空片段而挂起；格式异常的读取结果会报错。FileReader 和 SDK 客户端构造使用受检宿主转换；若客户端缺少声明的模块字段会及早报错，检查只保证字段存在。
 
 `chat-send-message!` 等待 SDK 异步响应后返回 `GenerateResponseHost`；调用方应继续使用 `js-await`，可直接交给 `extract-text`。直接调用 `ChatHost.sendMessage` 时同样需要等待结果；消息输入仍保持原有开放合同。
 直接调用 `ChatsHost.create` 时请传入 SDK 请求对象（`JsObject`）；`chats-create` 的调用方式不变。
@@ -15,7 +15,7 @@
 
 候选 0.0.5 将 `SdkUsage` 四类 `*_tokens_by_modality` 列表的条目从开放值改为 `ModalityTokenUsage`：`modality` 为 `Option String`、`tokens` 为 `Option Number`，原先从 Map 读取这两项的调用方需要改用结构字段。SDK 返回的其他条目字段保留在 `:extra` Map；已知字段类型错误会在解码时报告。
 
-CLI / `@calcit/procs` 配对正式 **0.58.2**，升级后需重新安装整张依赖图、生成
+CLI / `@calcit/procs` 配对正式 **0.60.1**，升级后需重新安装整张依赖图、生成
 Node/Web 产物并刷新。使用已发布 Respo **0.20.7**、UI **0.16.12**、JS-FFI
 **0.2.34**（`respo-router` **0.12.24**），不依赖本地候选或未发布版本。停止序列和响应模态的配置字段现在接受 `Option (List String)`。
 请用字符串提供序列和模态，并沿用 SDK 对各接口的大小写要求。
