@@ -60,7 +60,7 @@
             let
                 key |GEMINI_API_KEY
                 window-host $ contract/expect-object |window js/window
-                raw $ js-get window-host key
+                raw $ calcit.js/js-get window-host key
               if (js-nullish? raw) None $ Some $ js-ffi.contract/expect-string |GEMINI_API_KEY raw
           :examples $ []
           :schema $ quote $ Fn
@@ -115,7 +115,7 @@
                 if (js-nullish? files) None $ let
                     list-object $ contract/expect-object |input.files files
                     index 0
-                    file $ js-get list-object index
+                    file $ calcit.js/js-get list-object index
                   if (js-nullish? file) None $ Some $ js-cast file 'genai.main/BrowserFileHost
           :examples $ []
           :schema $ quote $ Fn respo.dom/DomEvent
@@ -127,12 +127,12 @@
             reset! *store $ assoc (assoc @*store :loading? true) :error-msg None
             try
               let
-                  base64 $ js-await $ read-as-base64 file
+                  base64 $ calcit.js/js-await $ read-as-base64 file
                   mime-type $ .-type file
                   cfg $ sdk/ContentConfig :model |gemini-1.5-flash :contents $ []
                     {} (:role |user)
                       :parts $ [] (sdk/text-part "|请将这段音频转录为简体中文文字。") (sdk/inline-audio base64 mime-type)
-                  response $ js-await $ sdk/generate-content! client cfg
+                  response $ calcit.js/js-await $ sdk/generate-content! client cfg
                 reset! *store $ assoc
                   assoc @*store :result $ sdk/extract-text response
                   , :loading? false
@@ -155,7 +155,7 @@
                       sdk/new-client-with-base-url key $ .unwrap base-url
                       sdk/new-client key
                     params $ sdk/CreateParams :model |gemini-2.5-flash :input "|Explain how AI works in a few words."
-                    interaction $ js-await $ sdk/interactions-create! client params
+                    interaction $ calcit.js/js-await $ sdk/interactions-create! client params
                     result $ sdk/extract-outputs interaction
                   println |Response: $ .unwrap-or (:text result) |
                   println |Status: $ :status result
@@ -166,11 +166,11 @@
         'read-as-base64 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn read-as-base64 (file)
             hint-fn $ Fn BrowserFileHost (-> String) (:features :js-ffi) (:async)
-            js-ffi.contract/expect-string |FileReader-base64 $ js-await $ new js/Promise
+            js-ffi.contract/expect-string |FileReader-base64 $ calcit.js/js-await $ calcit.js/new js/Promise
               fn (resolve reject)
                 let
-                    reader $ js-cast (new js/FileReader) 'genai.main/FileReaderHost
-                  set! (.-onload reader)
+                    reader $ js-cast (calcit.js/new js/FileReader) 'genai.main/FileReaderHost
+                  calcit.js/set! (.-onload reader)
                     fn (e)
                       match
                         js-nullish->option $ .-result reader
@@ -182,7 +182,7 @@
                               , |
                             reject |Invalid-FileReader-data-URL
                       , &unit
-                  set! (.-onerror reader)
+                  calcit.js/set! (.-onerror reader)
                     fn (e) (reject e) &unit
                   .read-as-data-url! reader file
           :examples $ []
@@ -638,7 +638,7 @@
         'caches-create! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn caches-create! (client model cfg)
             hint-fn $ Fn GoogleClientHost String (Option CreateCachedContentConfig) (-> CachedContentHost) (:features :js-ffi) (:async)
-            js-await $ .create (.-caches client)
+            calcit.js/js-await $ .create (.-caches client)
               js-object (:model model)
                 :config $ option-map->js cfg cached-content-config->js
           :examples $ []
@@ -646,7 +646,7 @@
         'caches-delete! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn caches-delete! (client name cfg)
             hint-fn $ Fn GoogleClientHost String (Option RequestConfig) (-> JsObject) (:features :js-ffi) (:async)
-            js-await $ .delete (.-caches client)
+            calcit.js/js-await $ .delete (.-caches client)
               js-object (:name name)
                 :config $ option-map->js cfg request-config->js
           :examples $ []
@@ -654,7 +654,7 @@
         'caches-get! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn caches-get! (client name cfg)
             hint-fn $ Fn GoogleClientHost String (Option RequestConfig) (-> CachedContentHost) (:features :js-ffi) (:async)
-            js-await $ .get (.-caches client)
+            calcit.js/js-await $ .get (.-caches client)
               js-object (:name name)
                 :config $ option-map->js cfg request-config->js
           :examples $ []
@@ -662,7 +662,7 @@
         'caches-list! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn caches-list! (client cfg)
             hint-fn $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
-            js-await $ .list (.-caches client)
+            calcit.js/js-await $ .list (.-caches client)
               js-object $ :config $ option-map->js cfg list-config->js
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
@@ -671,7 +671,7 @@
             decode-map-as
               map
                 decode-map-as
-                  tagging-edn $ to-calcit-data (.getHistory chat) true
+                  tagging-edn $ calcit.js/to-calcit-data (.getHistory chat) true
                   List $ Map Tag Dynamic
                 fn (row)
                   select-present-fields row $ [] :role :parts
@@ -683,7 +683,7 @@
         'chat-send-message! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn chat-send-message! (chat message config)
             hint-fn $ Fn ChatHost Dynamic (Option GenerationConfig) (-> GenerateResponseHost) (:features :js-ffi) (:async)
-            js-await $ .sendMessage chat $ js-object
+            calcit.js/js-await $ .sendMessage chat $ js-object
               :message $ maybe-to-js-data message
               :config $ option-map->js config generation-config->js
           :examples $ []
@@ -691,7 +691,7 @@
         'chat-send-message-stream! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn chat-send-message-stream! (chat message config)
             hint-fn $ Fn ChatHost Dynamic (Option GenerationConfig) (-> JsObject) (:features :js-ffi) (:async)
-            js-await $ .sendMessageStream chat $ js-object
+            calcit.js/js-await $ .sendMessageStream chat $ js-object
               :message $ maybe-to-js-data message
               :config $ option-map->js config generation-config->js
           :examples $ []
@@ -741,7 +741,7 @@
           :code $ quote $ defn extract-content-parts (result)
             let
                 data $ decode-map-as
-                  tagging-edn $ to-calcit-data result true
+                  tagging-edn $ calcit.js/to-calcit-data result true
                   Map Tag Dynamic
               match
                 get-in data $ [] :candidates 0 :content :parts
@@ -763,7 +763,7 @@
           :code $ quote $ defn extract-image-bytes (result)
             let
                 data $ decode-map-as
-                  tagging-edn $ to-calcit-data result true
+                  tagging-edn $ calcit.js/to-calcit-data result true
                   Map Tag Dynamic
               match
                 get-in data $ [] :generatedImages 0 :image :imageBytes
@@ -808,7 +808,7 @@
           :code $ quote $ defn extract-stream-chunk (chunk)
             let
                 data $ decode-map-as
-                  tagging-edn $ to-calcit-data chunk true
+                  tagging-edn $ calcit.js/to-calcit-data chunk true
                   Map Tag Dynamic
                 part $ match
                   get-in data $ [] :candidates 0 :content :parts 0
@@ -864,7 +864,7 @@
         'files-delete! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn files-delete! (client name cfg)
             hint-fn $ Fn GoogleClientHost String (Option RequestConfig) (-> JsObject) (:features :js-ffi) (:async)
-            js-await $ .delete (.-files client)
+            calcit.js/js-await $ .delete (.-files client)
               js-object (:name name)
                 :config $ option-map->js cfg request-config->js
           :examples $ []
@@ -872,7 +872,7 @@
         'files-get! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn files-get! (client name cfg)
             hint-fn $ Fn GoogleClientHost String (Option RequestConfig) (-> UploadedFileHost) (:features :js-ffi) (:async)
-            js-await $ .get (.-files client)
+            calcit.js/js-await $ .get (.-files client)
               js-object (:name name)
                 :config $ option-map->js cfg request-config->js
           :examples $ []
@@ -880,14 +880,14 @@
         'files-list! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn files-list! (client cfg)
             hint-fn $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
-            js-await $ .list (.-files client)
+            calcit.js/js-await $ .list (.-files client)
               js-object $ :config $ option-map->js cfg list-config->js
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
         'files-upload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn files-upload! (client file cfg)
             hint-fn $ Fn GoogleClientHost UploadFile (Option UploadFileConfig) (-> UploadedFileHost) (:features :js-ffi) (:async)
-            js-await $ .upload (.-files client)
+            calcit.js/js-await $ .upload (.-files client)
               js-object (:file file)
                 :config $ option-map->js cfg upload-file-config->js
           :examples $ []
@@ -896,14 +896,14 @@
           :doc "|async, calls models.generateContent with ContentConfig, returns full response (non-streaming)"
           :code $ quote $ defn generate-content! (client cfg)
             hint-fn $ Fn GoogleClientHost ContentConfig (-> GenerateResponseHost) (:features :js-ffi) (:async)
-            js-await $ .generateContent (.-models client) (content-config->js cfg)
+            calcit.js/js-await $ .generateContent (.-models client) (content-config->js cfg)
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost ContentConfig (-> GenerateResponseHost) (:features :js-ffi) (:async)
         'generate-content-stream! $ %{} 'CodeEntry
           :doc "|async, calls models.generateContentStream with ContentConfig, returns stream for js-for-await"
           :code $ quote $ defn generate-content-stream! (client cfg)
             hint-fn $ Fn GoogleClientHost ContentConfig (-> JsObject) (:features :js-ffi) (:async)
-            js-await $ .generateContentStream (.-models client) (content-config->js cfg)
+            calcit.js/js-await $ .generateContentStream (.-models client) (content-config->js cfg)
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost ContentConfig (-> JsObject) (:features :js-ffi) (:async)
         'generate-images! $ %{} 'CodeEntry
@@ -917,7 +917,7 @@
                 http-opts $ :http-options cfg
                 num-images $ .unwrap-or (:number-of-images cfg) 1
                 include-rai $ :include-rai-reason cfg
-              js-ffi.contract/expect-object |models.generateImages $ js-await $ .generateImages (.-models client)
+              js-ffi.contract/expect-object |models.generateImages $ calcit.js/js-await $ .generateImages (.-models client)
                 js-object (:model model) (:prompt prompt)
                   :config $ js-object (:numberOfImages num-images)
                     :includeRaiReason $ option->js include-rai
@@ -939,7 +939,7 @@
           :schema $ quote $ Fn GenerationConfig (-> JsObject) (:features :js-ffi)
         'history->js $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn history->js (history)
-            js-array & $ map history $ fn (turn)
+            calcit.js/js-array & $ map history $ fn (turn)
               js-object
                 :role $ option->js $ :role turn
                 :parts $ option->js $ :parts turn
@@ -955,45 +955,45 @@
           :code $ quote $ defn input->js (v)
             match (try-decode-map-as v 'String)
               (:ok text)
-                js-array $ js-object (:type |text) (:text text)
+                calcit.js/js-array $ js-object (:type |text) (:text text)
               (:err _)
                 match
                   try-decode-map-as v $ List Dynamic
-                  (:ok xs) (to-js-data xs)
+                  (:ok xs) (calcit.js/to-js-data xs)
                   (:err _)
                     match
                       try-decode-map-as v $ Map Dynamic Dynamic
                       (:ok m)
-                        if (contains? m :type) (to-js-data m)
+                        if (contains? m :type) (calcit.js/to-js-data m)
                           match (get m :content)
                             (:some content)
-                              js-array $ js-object (:type |text) (:text content)
-                            (:none) (to-js-data m)
+                              calcit.js/js-array $ js-object (:type |text) (:text content)
+                            (:none) (calcit.js/to-js-data m)
                       (:err _) v
           :examples $ []
           :schema $ quote $ Fn T (-> Dynamic) (:generics T) (:features :js-ffi)
         'interactions-cancel! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn interactions-cancel! (client id)
             hint-fn $ Fn GoogleClientHost String (-> InteractionResponseHost) (:features :js-ffi) (:async)
-            js-await $ .cancel (.-interactions client) id
+            calcit.js/js-await $ .cancel (.-interactions client) id
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (-> InteractionResponseHost) (:features :js-ffi) (:async)
         'interactions-create! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn interactions-create! (client params)
             hint-fn $ Fn GoogleClientHost CreateParams (-> InteractionResult) (:features :js-ffi) (:async)
-            normalize-interaction $ js-await $ .create (.-interactions client) (params->js params)
+            normalize-interaction $ calcit.js/js-await $ .create (.-interactions client) (params->js params)
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost CreateParams (-> InteractionResult) (:features :js-ffi) (:async)
         'interactions-delete! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn interactions-delete! (client id)
             hint-fn $ Fn GoogleClientHost String (-> Dynamic) (:features :js-ffi) (:async)
-            js-await $ .delete (.-interactions client) id
+            calcit.js/js-await $ .delete (.-interactions client) id
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (-> Dynamic) (:features :js-ffi) (:async)
         'interactions-get! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn interactions-get! (client id)
             hint-fn $ Fn GoogleClientHost String (-> InteractionResult) (:features :js-ffi) (:async)
-            normalize-interaction $ js-await $ .get (.-interactions client) id
+            normalize-interaction $ calcit.js/js-await $ .get (.-interactions client) id
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (-> InteractionResult) (:features :js-ffi) (:async)
         'list-config->js $ %{} 'CodeEntry (:doc |)
@@ -1048,18 +1048,18 @@
           :code $ quote $ defn maybe-to-js-data (x)
             match
               try-decode-map-as x $ List Dynamic
-              (:ok xs) (to-js-data xs)
+              (:ok xs) (calcit.js/to-js-data xs)
               (:err _)
                 match
                   try-decode-map-as x $ Map Dynamic Dynamic
-                  (:ok m) (to-js-data m)
+                  (:ok m) (calcit.js/to-js-data m)
                   (:err _) x
           :examples $ []
           :schema $ quote $ Fn T (-> Dynamic) (:generics T) (:features :js-ffi)
         'messages->contents $ %{} 'CodeEntry
           :doc "|converts Calcit messages [{:role :user/:assistant :content str}] to Gemini contents format [{role parts:[{text}]}]"
           :code $ quote $ defn messages->contents (messages)
-            js-array & $ map messages $ fn (message)
+            calcit.js/js-array & $ map messages $ fn (message)
               let
                   role $ decode-map-as
                     .unwrap $ get message :role
@@ -1069,7 +1069,7 @@
                     , 'String
                 js-object
                   :role $ if (= role :assistant) |model |user
-                  :parts $ js-array $ js-object (:text text)
+                  :parts $ calcit.js/js-array $ js-object (:text text)
           :examples $ []
           :schema $ quote $ Fn
             List $ Map Tag ChatMessageField
@@ -1078,7 +1078,7 @@
         'models-compute-tokens! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn models-compute-tokens! (client model contents config)
             hint-fn $ Fn GoogleClientHost String Dynamic (Option GenerationConfig) (-> JsObject) (:features :js-ffi) (:async)
-            js-await $ .computeTokens (.-models client)
+            calcit.js/js-await $ .computeTokens (.-models client)
               js-object (:model model)
                 :contents $ maybe-to-js-data contents
                 :config $ option-map->js config generation-config->js
@@ -1087,7 +1087,7 @@
         'models-count-tokens! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn models-count-tokens! (client model contents config)
             hint-fn $ Fn GoogleClientHost String Dynamic (Option GenerationConfig) (-> CountTokensResponse) (:features :js-ffi) (:async)
-            normalize-count-tokens $ js-await $ .countTokens (.-models client)
+            normalize-count-tokens $ calcit.js/js-await $ .countTokens (.-models client)
               js-object (:model model)
                 :contents $ maybe-to-js-data contents
                 :config $ option-map->js config generation-config->js
@@ -1096,7 +1096,7 @@
         'models-get! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn models-get! (client model cfg)
             hint-fn $ Fn GoogleClientHost String (Option RequestConfig) (-> ModelInfoHost) (:features :js-ffi) (:async)
-            js-await $ .get (.-models client)
+            calcit.js/js-await $ .get (.-models client)
               js-object (:model model)
                 :config $ option-map->js cfg request-config->js
           :examples $ []
@@ -1104,21 +1104,21 @@
         'models-list! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn models-list! (client cfg)
             hint-fn $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
-            js-await $ .list (.-models client)
+            calcit.js/js-await $ .list (.-models client)
               js-object $ :config $ option-map->js cfg list-config->js
           :examples $ []
           :schema $ quote $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
         'new-client $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client (api-key)
             js-cast
-              new GoogleGenAI $ js-object $ :apiKey api-key
+              calcit.js/new GoogleGenAI $ js-object $ :apiKey api-key
               , 'genai.sdk/GoogleClientHost
           :examples $ []
           :schema $ quote $ Fn String (-> GoogleClientHost) (:features :js-ffi)
         'new-client-with-base-url $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client-with-base-url (api-key base-url)
             js-cast
-              new GoogleGenAI $ js-object (:apiKey api-key)
+              calcit.js/new GoogleGenAI $ js-object (:apiKey api-key)
                 :httpOptions $ js-object $ :baseUrl base-url
               , 'genai.sdk/GoogleClientHost
           :examples $ []
@@ -1126,7 +1126,7 @@
         'new-client-with-options $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn new-client-with-options (options)
             js-cast
-              new GoogleGenAI $ js-object
+              calcit.js/new GoogleGenAI $ js-object
                 :apiKey $ option->js $ :api-key options
                 :vertexai $ option->js $ :vertexai options
                 :project $ option->js $ :project options
@@ -1143,7 +1143,7 @@
               (:ok map-val)
                 let
                     data $ decode-map-as
-                      tagging-edn $ to-calcit-data map-val true
+                      tagging-edn $ calcit.js/to-calcit-data map-val true
                       Map Tag Dynamic
                     total $ get data :totalTokens
                     http $ get data :sdkHttpResponse
@@ -1178,7 +1178,7 @@
           :code $ quote $ defn normalize-interaction (value)
             let
                 data $ decode-map-as
-                  tagging-edn $ to-calcit-data value true
+                  tagging-edn $ calcit.js/to-calcit-data value true
                   Map Tag Dynamic
                 fields $ select-present-fields data $ [] :id :status :outputs :model :created :updated :role :object :usage
                 status $ read-status $ decode-map-as
@@ -1383,9 +1383,9 @@
                 (:err message) (raise message)
             let
                 result $ genai.sdk/normalize-interaction $ js-object (:id |fixture-id) (:status |completed) (:unmodeled true)
-                  :outputs $ js-array $ js-object (:type |text) (:text |:keyword)
+                  :outputs $ calcit.js/js-array $ js-object (:type |text) (:text |:keyword)
                   :usage $ js-object (:total_tokens 0) (:total_input_tokens nil)
-                    :output_tokens_by_modality $ js-array
+                    :output_tokens_by_modality $ calcit.js/js-array
                     :future_field true
               assert= (Some |:keyword)
                 :text $ genai.sdk/extract-outputs result
@@ -1408,16 +1408,16 @@
             println |Offline-request-config-tests-passed
             assert= (Some |offline-fixture)
               genai.sdk/extract-image-bytes $ js-object $ :generatedImages
-                js-array $ js-object $ :image
+                calcit.js/js-array $ js-object $ :image
                   js-object $ :imageBytes |offline-fixture
             assert= None $ genai.sdk/extract-image-bytes $ js-object
             let
                 result $ genai.sdk/normalize-interaction $ js-object (:id |typed-fixture) (:status |completed)
                   :usage $ js-object
-                    :input_tokens_by_modality $ js-array $ js-object (:modality |text) (:tokens 0) (:future_field |preserve-me)
-                    :cached_tokens_by_modality $ js-array $ js-object (:modality |image) (:tokens 2)
-                    :output_tokens_by_modality $ js-array $ js-object (:modality |audio) (:tokens 3)
-                    :tool_use_tokens_by_modality $ js-array $ js-object
+                    :input_tokens_by_modality $ calcit.js/js-array $ js-object (:modality |text) (:tokens 0) (:future_field |preserve-me)
+                    :cached_tokens_by_modality $ calcit.js/js-array $ js-object (:modality |image) (:tokens 2)
+                    :output_tokens_by_modality $ calcit.js/js-array $ js-object (:modality |audio) (:tokens 3)
+                    :tool_use_tokens_by_modality $ calcit.js/js-array $ js-object
                 usage $ .unwrap $ :usage result
                 input $ .unwrap $ .first
                   .unwrap $ :input_tokens_by_modality usage
@@ -1442,7 +1442,7 @@
                   do
                     genai.sdk/normalize-interaction $ js-object (:id |bad-usage) (:status |completed)
                       :usage $ js-object $ :input_tokens_by_modality
-                        js-array $ js-object $ :tokens |invalid
+                        calcit.js/js-array $ js-object $ :tokens |invalid
                     , false
                   fn (error) true
               assert= true rejected
@@ -1471,10 +1471,10 @@
                 (:ok payload) payload
                 (:err message) (raise message)
             assert= None $ genai.sdk/extract-content-parts $ js-object
-              :candidates $ js-array $ js-object
+              :candidates $ calcit.js/js-array $ js-object
                 :content $ js-object $ :parts nil
             assert= None $ genai.sdk/extract-image-bytes $ js-object
-              :generatedImages $ js-array $ js-object
+              :generatedImages $ calcit.js/js-array $ js-object
                 :image $ js-object $ :imageBytes nil
             assert= None $ genai.sdk/read-string-field
               decode-map-as
