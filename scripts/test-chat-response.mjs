@@ -15,8 +15,8 @@ const response = await chat_send_message_$x_(chat, "hello", none);
 assert.equal(request.message, "hello");
 assert.equal(response, result);
 const text = extract_text(response);
-assert.equal(text.tag.value, "some");
-assert.equal(text.extra[0], "offline response");
+assert.equal(text.tag, "some");
+assert.equal(text.fields[0], "offline response");
 await assert.rejects(
   chat_send_message_$x_({ sendMessage: () => Promise.reject(new Error("offline")) }, "hello", none),
   /offline/,

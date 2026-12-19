@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import * as core from "../js-out/calcit.core.mjs";
 import { ContentConfig, CreateParams, ImageGenConfig, generate_content_$x_, generate_content_stream_$x_, generate_images_$x_, models_compute_tokens_$x_, models_get_$x_, models_list_$x_, extract_text, extract_stream_chunk, interactions_create_$x_, interactions_get_$x_, interactions_cancel_$x_, interactions_delete_$x_ } from "../js-out/genai.sdk.mjs";
 
-const some = (value) => { assert.equal(value.tag.value, "some"); return value.extra[0]; };
+const some = (value) => { assert.equal(value.tag, "some"); return value.fields[0]; };
 const none = core._PCT__$o__$o_(core.Option, core.newTag("none"));
 const fields = ["system-instruction", "thinking-config", "tools", "tool-config", "response-modalities", "response-mime-type", "cached-content", "abort-signal", "http-options"];
 const config = core._$n__PCT__$M_(ContentConfig, core.newTag("model"), "fixture", core.newTag("contents"), "hello", ...fields.flatMap((name) => [core.newTag(name), none]));
@@ -65,7 +65,7 @@ const interactions = {
   async delete(id) { assert.equal(id, "offline-id"); return deleted; },
 };
 const interactionClient = { interactions };
-const getField = (value, name) => value.nthAt(value.fields.findIndex((tag) => tag.value === name), core.newTag(name));
+const getField = (value, name) => value[name];
 assert.equal(getField(await interactions_create_$x_(interactionClient, params), "id"), "offline-id");
 assert.equal(createRequest.model, "fixture");
 assert.equal(getField(await interactions_get_$x_(interactionClient, "offline-id"), "id"), "offline-id");
@@ -79,7 +79,7 @@ const chunkTextField = (chunk) => getField(extract_stream_chunk(chunk), "text");
 const chunkThinkingField = (chunk) => getField(extract_stream_chunk(chunk), "thinking?");
 assert.equal(some(chunkTextField({ candidates: [{ content: { parts: [{ text: "thought", thought: true }] } }] })), "thought");
 assert.equal(chunkThinkingField({ candidates: [{ content: { parts: [{ text: "thought", thought: true }] } }] }), true);
-assert.equal(chunkTextField({ candidates: [{ content: { parts: [null] } }], promptFeedback: null }).tag.value, "none");
+assert.equal(chunkTextField({ candidates: [{ content: { parts: [null] } }], promptFeedback: null }).tag, "none");
 assert.equal(chunkThinkingField({ candidates: [{ content: { parts: [{ text: "x", thought: null }] } }] }), false);
 assert.equal(some(chunkTextField({ promptFeedback: { blockReason: "SAFETY" } })), "SAFETY");
 console.log("Model and interaction async responses passed");
