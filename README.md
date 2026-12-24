@@ -2,7 +2,11 @@
 
 面向 `@google/genai` 的 Calcit JavaScript 绑定，包含 Node 脚本和独立 Web 音频转录示例。
 
+在线浏览源码：<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/genai.calcit" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>
+
 ## 使用者影响
+
+当前升级到 Calcit **0.78.0**（CLI 与 `@calcit/procs` 对齐 `0.78.0`），同步升级依赖至 `Respo/respo.calcit` **0.20.25**、`Respo/respo-ui.calcit` **0.16.27**、`calcit-lang/js-ffi` **0.2.56**。
 
 候选 0.0.9 升级到 Calcit 0.61.0。Web 读取空文件时返回空 base64，不再因空片段而挂起；格式异常的读取结果会报错。FileReader 和 SDK 客户端构造使用受检宿主转换；若客户端缺少声明的模块字段会及早报错，检查只保证字段存在。
 
