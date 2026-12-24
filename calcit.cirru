@@ -3,70 +3,60 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |genai
   :entries $ {}
-    :default $ {} (:description |) (:init-fn 'genai.main/main!) (:mode :js) (:reload-fn 'genai.main/reload!) (:target :node)
-      :feature-policy $ {}
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |js-ffi/
+    :default $ {} (:init-fn 'genai.main/main!) (:reload-fn 'genai.main/reload!) (:target :node)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'genai.main/DispatchOp
-    :test-config $ {} (:description |) (:init-fn 'genai.test-config/main!) (:mode :js) (:reload-fn 'genai.test-config/main!) (:target :node)
-      :feature-policy $ {}
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |js-ffi/
+    :test-config $ {} (:init-fn 'genai.test-config/main!) (:reload-fn 'genai.test-config/main!) (:target :node)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'genai.main/DispatchOp
-    :web $ {} (:description |) (:init-fn 'genai.main/web-main!) (:mode :js) (:reload-fn 'genai.main/web-reload!) (:target :browser)
-      :feature-policy $ {}
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |js-ffi/
+    :web $ {} (:init-fn 'genai.main/web-main!) (:reload-fn 'genai.main/web-reload!) (:target :browser)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'genai.main/DispatchOp
   :files $ {}
     'genai.main $ %{} 'FileEntry
       :defs $ {}
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store (AppState :result None :loading? false :error-msg None)
-          :examples $ []
           :schema $ quote $ Ref AppState
-        'AppState $ %{} 'CodeEntry (:doc |)
+        'AppState $ %{} 'CodeEntry
           :code $ quote $ defstruct AppState
             :result $ Option String
             :loading? Bool
             :error-msg $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'BrowserFileHost $ %{} 'CodeEntry (:doc |)
+        'BrowserFileHost $ %{} 'CodeEntry
           :code $ quote $ deftrait BrowserFileHost (:type 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
         'DispatchOp $ %{} 'CodeEntry (:doc "|Web render dispatch 的 Enum 合同；当前回调忽略事件，代表值不发送。")
           :code $ quote $ defenum DispatchOp (:unhandled)
-          :examples $ []
           :schema $ quote EnumDef
-        'FileInputTargetHost $ %{} 'CodeEntry (:doc |)
+        'FileInputTargetHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FileInputTargetHost
             :files $ JsNullish JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'FileReaderHost $ %{} 'CodeEntry (:doc |)
+        'FileReaderHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FileReaderHost
             :onload $ JsNullish $ Fn JsObject (-> Unit)
             :onerror $ JsNullish $ Fn JsObject (-> Unit)
             :result $ JsNullish String
             .read-as-data-url! $ Fn genai.main/FileReaderHost genai.main/BrowserFileHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
             :names $ {} $ :read-as-data-url! |readAsDataURL
             :writable $ #{} :onerror :onload
           :schema $ quote Trait
-        'browser-api-key $ %{} 'CodeEntry (:doc |)
+        'browser-api-key $ %{} 'CodeEntry
           :code $ quote $ defn browser-api-key ()
             let
                 key |GEMINI_API_KEY
                 window-host $ contract/expect-object |window js/window
                 raw $ calcit.js/js-get window-host key
               if (js-nullish? raw) None $ Some $ js-ffi.contract/expect-string |GEMINI_API_KEY raw
-          :examples $ []
           :schema $ quote $ Fn
             -> $ Option String
             :features :js-ffi
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (result loading? error-msg on-transcribe)
             div
               {} $ :style $ {} (:padding |20px) (:font-family ui/font-normal)
@@ -100,12 +90,11 @@
                     {} $ :style $ {} (:margin-top |20px) (:padding |15px) (:border "|1px solid #eee") (:border-radius |4px) (:background-color |#f9f9f9) (:white-space |pre-wrap) (:min-height |100px)
                     <> text
                 (:none) None
-          :examples $ []
           :schema $ quote $ Fn (Option String) Bool (Option String)
             Fn BrowserFileHost (-> Unit) (:features :js-ffi)
             -> respo.schema/Component
             :features :js-ffi
-        'event-first-file $ %{} 'CodeEntry (:doc |)
+        'event-first-file $ %{} 'CodeEntry
           :code $ quote $ defn event-first-file (event)
             let
                 target $ event :target
@@ -117,11 +106,10 @@
                     index 0
                     file $ calcit.js/js-get list-object index
                   if (js-nullish? file) None $ Some $ js-cast file 'genai.main/BrowserFileHost
-          :examples $ []
           :schema $ quote $ Fn respo.dom/DomEvent
             -> $ Option BrowserFileHost
             :features :js-ffi
-        'handle-transcribe! $ %{} 'CodeEntry (:doc |)
+        'handle-transcribe! $ %{} 'CodeEntry
           :code $ quote $ defn handle-transcribe! (client file)
             fn-type $ Fn sdk/GoogleClientHost BrowserFileHost (-> Unit) (:features :io :js-ffi :state) (:async)
             reset! *store $ assoc (assoc @*store :loading? true) :error-msg None
@@ -147,9 +135,8 @@
                   reset! *store $ assoc (assoc @*store :loading? false) :error-msg $ Some err
                   render-app!
                   , &unit
-          :examples $ []
           :schema $ quote $ Fn sdk/GoogleClientHost BrowserFileHost (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (fn-type Async)
             let
                 api-key $ get-env |GEMINI_API_KEY
@@ -167,9 +154,8 @@
                   println |Status: $ :status result
                   println |Interaction-id: $ :interaction-id result
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'read-as-base64 $ %{} 'CodeEntry (:doc |)
+        'read-as-base64 $ %{} 'CodeEntry
           :code $ quote $ defn read-as-base64 (file)
             fn-type $ Fn BrowserFileHost (-> String) (:features :js-ffi) (:async)
             js-ffi.contract/expect-string |FileReader-base64 $ calcit.js/js-await $ calcit.js/new js/Promise
@@ -201,13 +187,11 @@
                       reject e
                       , &unit
                   .read-as-data-url! reader file
-          :examples $ []
           :schema $ quote $ Fn BrowserFileHost (-> String) (:features :js-ffi) (:async)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (println |reloaded)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render!
               .unwrap $ respo.ffi.browser/query-selector |.app
@@ -228,26 +212,22 @@
                           handle-transcribe! (sdk/new-client key) file
                           , &unit
               fn (op) &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'web-main! $ %{} 'CodeEntry (:doc |)
+        'web-main! $ %{} 'CodeEntry
           :code $ quote $ defn web-main! () (println "|Web app started.") (render-app!) &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'web-reload! $ %{} 'CodeEntry (:doc |)
+        'web-reload! $ %{} 'CodeEntry
           :code $ quote $ defn web-reload! () (clear-cache!) (render-app!) (println |web-reloaded)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns genai.main
-          :require (genai.sdk :as sdk)
-            respo.core :refer $ render! clear-cache! defcomp <> div button input span
-            respo-ui.core :as ui
-            respo.ffi.browser :as dom
-            js-ffi.contract :as contract
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns genai.main $ :require (genai.sdk :as sdk)
+          respo.core :refer $ render! clear-cache! defcomp <> div button input span
+          respo-ui.core :as ui
+          respo.ffi.browser :as dom
+          js-ffi.contract :as contract
     'genai.sdk $ %{} 'FileEntry
       :defs $ {}
-        'CachedContentHost $ %{} 'CodeEntry (:doc |)
+        'CachedContentHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CachedContentHost
             :name $ JsNullish String
             :model $ JsNullish String
@@ -255,49 +235,42 @@
             :createTime $ JsNullish String
             :updateTime $ JsNullish String
             :expireTime $ JsNullish String
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'CachesHost $ %{} 'CodeEntry (:doc |)
+        'CachesHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CachesHost
             .create $ Fn genai.sdk/CachesHost JsObject (-> genai.sdk/CachedContentHost) (:async)
             .delete $ Fn genai.sdk/CachesHost JsObject (-> JsObject) (:async)
             .get $ Fn genai.sdk/CachesHost JsObject (-> genai.sdk/CachedContentHost) (:async)
             .list $ Fn genai.sdk/CachesHost (JsNullish JsObject) (-> JsObject) (:async)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'CandidateHost $ %{} 'CodeEntry (:doc |)
+        'CandidateHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CandidateHost
             :content $ JsNullish genai.sdk/ContentHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'ChatHistoryTurn $ %{} 'CodeEntry (:doc |)
+        'ChatHistoryTurn $ %{} 'CodeEntry
           :code $ quote $ defstruct ChatHistoryTurn
             :role $ Option String
             :parts $ Option $ List (Map Tag JsonValue)
-          :examples $ []
           :schema $ quote StructDef
-        'ChatHost $ %{} 'CodeEntry (:doc |)
+        'ChatHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ChatHost
             .getHistory $ Fn genai.sdk/ChatHost $ -> JsObject
             .sendMessage $ Fn genai.sdk/ChatHost JsObject (-> genai.sdk/GenerateResponseHost) (:async)
             .sendMessageStream $ Fn genai.sdk/ChatHost JsObject (-> JsObject) (:async)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'ChatMessageField $ %{} 'CodeEntry (:doc |)
+        'ChatMessageField $ %{} 'CodeEntry
           :code $ quote $ defunion ChatMessageField Tag String
-          :examples $ []
           :schema $ quote UnionDef
-        'ChatsHost $ %{} 'CodeEntry (:doc |)
+        'ChatsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ChatsHost
             .create $ Fn genai.sdk/ChatsHost JsObject $ -> genai.sdk/ChatHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'ClientOptions $ %{} 'CodeEntry (:doc |)
+        'ClientOptions $ %{} 'CodeEntry
           :code $ quote $ defstruct ClientOptions
             :api-key $ Option String
             :vertexai $ Option Bool
@@ -305,7 +278,6 @@
             :location $ Option String
             :api-version $ Option String
             :http-options $ Option JsObject
-          :examples $ []
           :schema $ quote StructDef
         'ContentConfig $ %{} 'CodeEntry
           :doc "|config struct for generateContent/generateContentStream, fields: model contents system-instruction thinking-config tools response-modalities response-mime-type abort-signal http-options"
@@ -319,30 +291,25 @@
             :cached-content $ Option String
             :abort-signal $ Option host/AbortSignalHost
             :http-options $ Option JsObject
-          :examples $ []
           :schema $ quote StructDef
-        'ContentHost $ %{} 'CodeEntry (:doc |)
+        'ContentHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ContentHost
             :parts $ JsNullish JsArray
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'ContentOutput $ %{} 'CodeEntry (:doc |)
+        'ContentOutput $ %{} 'CodeEntry
           :code $ quote $ defenum ContentOutput (:text genai.sdk/TextContent) (:image genai.sdk/ImageContent) (:thought genai.sdk/ThoughtContent) (:function-call genai.sdk/FunctionCallContent) (:function-result genai.sdk/FunctionResultContent)
-          :examples $ []
           :schema $ quote EnumDef
-        'CountTokensHttpResponse $ %{} 'CodeEntry (:doc |)
+        'CountTokensHttpResponse $ %{} 'CodeEntry
           :code $ quote $ defenum CountTokensHttpResponse (:host JsObject js-ffi.shared/ResponseHost)
             :legacy $ Map Tag JsValue
-          :examples $ []
           :schema $ quote EnumDef
-        'CountTokensResponse $ %{} 'CodeEntry (:doc |)
+        'CountTokensResponse $ %{} 'CodeEntry
           :code $ quote $ defstruct CountTokensResponse
             :totalTokens $ Option Number
             :sdkHttpResponse $ Option genai.sdk/CountTokensHttpResponse
-          :examples $ []
           :schema $ quote StructDef
-        'CreateCachedContentConfig $ %{} 'CodeEntry (:doc |)
+        'CreateCachedContentConfig $ %{} 'CodeEntry
           :code $ quote $ defstruct CreateCachedContentConfig
             :ttl $ Option String
             :expire-time $ Option String
@@ -354,9 +321,8 @@
             :kms-key-name $ Option String
             :http-options $ Option JsObject
             :abort-signal $ Option host/AbortSignalHost
-          :examples $ []
           :schema $ quote StructDef
-        'CreateParams $ %{} 'CodeEntry (:doc |)
+        'CreateParams $ %{} 'CodeEntry
           :code $ quote $ defstruct CreateParams (:model String) (:input genai.sdk/SdkPayload)
             :system-instruction $ Option genai.sdk/SdkPayload
             :previous-interaction-id $ Option String
@@ -370,44 +336,38 @@
             :response-mime-type $ Option String
             :abort-signal $ Option host/AbortSignalHost
             :http-options $ Option JsObject
-          :examples $ []
           :schema $ quote StructDef
-        'ExtractedInteractionOutput $ %{} 'CodeEntry (:doc |)
+        'ExtractedInteractionOutput $ %{} 'CodeEntry
           :code $ quote $ defstruct ExtractedInteractionOutput
             :text $ Option String
             :function-calls $ List genai.sdk/FunctionCallContent
             :interaction-id String
             :status genai.sdk/InteractionStatus
-          :examples $ []
           :schema $ quote StructDef
-        'FilesHost $ %{} 'CodeEntry (:doc |)
+        'FilesHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FilesHost
             .delete $ Fn genai.sdk/FilesHost JsObject (-> JsObject) (:async)
             .get $ Fn genai.sdk/FilesHost JsObject (-> genai.sdk/UploadedFileHost) (:async)
             .list $ Fn genai.sdk/FilesHost (JsNullish JsObject) (-> JsObject) (:async)
             .upload $ Fn genai.sdk/FilesHost JsObject (-> genai.sdk/UploadedFileHost) (:async)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'FunctionCallContent $ %{} 'CodeEntry (:doc |)
+        'FunctionCallContent $ %{} 'CodeEntry
           :code $ quote $ defstruct FunctionCallContent (:id String) (:name String)
             :arguments $ Map Tag JsonValue
-          :examples $ []
           :schema $ quote StructDef
-        'FunctionResultContent $ %{} 'CodeEntry (:doc |)
+        'FunctionResultContent $ %{} 'CodeEntry
           :code $ quote $ defstruct FunctionResultContent (:call-id String) (:result JsonValue)
             :is-error $ Option Bool
             :name $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'GenerateResponseHost $ %{} 'CodeEntry (:doc |)
+        'GenerateResponseHost $ %{} 'CodeEntry
           :code $ quote $ deftrait GenerateResponseHost
             :candidates $ JsNullish JsArray
             :text $ JsNullish String
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'GenerationConfig $ %{} 'CodeEntry (:doc |)
+        'GenerationConfig $ %{} 'CodeEntry
           :code $ quote $ defstruct GenerationConfig
             :temperature $ Option Number
             :max-output-tokens $ Option Number
@@ -416,28 +376,23 @@
             :candidate-count $ Option Number
             :stop-sequences $ Option $ List String
             :response-mime-type $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'GoogleClientHost $ %{} 'CodeEntry (:doc |)
+        'GoogleClientHost $ %{} 'CodeEntry
           :code $ quote $ deftrait GoogleClientHost (:caches 'genai.sdk/CachesHost) (:chats 'genai.sdk/ChatsHost) (:files 'genai.sdk/FilesHost) (:models 'genai.sdk/ModelsHost) (:interactions 'genai.sdk/InteractionsHost)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'HttpResourceScope $ %{} 'CodeEntry (:doc |)
+        'HttpResourceScope $ %{} 'CodeEntry
           :code $ quote $ defenum HttpResourceScope (:collection)
-          :examples $ []
           :schema $ quote EnumDef
-        'HttpRetryOptions $ %{} 'CodeEntry (:doc |)
+        'HttpRetryOptions $ %{} 'CodeEntry
           :code $ quote $ defstruct HttpRetryOptions
             :attempts $ Option Number
-          :examples $ []
           :schema $ quote StructDef
-        'ImageContent $ %{} 'CodeEntry (:doc |)
+        'ImageContent $ %{} 'CodeEntry
           :code $ quote $ defstruct ImageContent
             :data $ Option String
             :mime-type $ Option String
             :uri $ Option String
-          :examples $ []
           :schema $ quote StructDef
         'ImageGenConfig $ %{} 'CodeEntry
           :doc "|config struct for generateImages, fields: model prompt number-of-images include-rai-reason abort-signal http-options"
@@ -446,35 +401,31 @@
             :include-rai-reason $ Option Bool
             :abort-signal $ Option host/AbortSignalHost
             :http-options $ Option JsObject
-          :examples $ []
           :schema $ quote StructDef
-        'Interaction $ %{} 'CodeEntry (:doc |)
+        'Interaction $ %{} 'CodeEntry
           :code $ quote $ defstruct Interaction (:id String) (:status genai.sdk/InteractionStatus)
             :outputs $ Option $ List JsonValue
             :model $ Option String
             :created $ Option String
             :updated $ Option String
             :usage $ Option genai.sdk/Usage
-          :examples $ []
           :schema $ quote StructDef
-        'InteractionOutputHost $ %{} 'CodeEntry (:doc |)
+        'InteractionOutputHost $ %{} 'CodeEntry
           :code $ quote $ deftrait InteractionOutputHost (:type 'String)
             :text $ JsNullish String
             :name $ JsNullish String
             :arguments $ JsNullish JsObject
             :id $ JsNullish String
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'InteractionResponseHost $ %{} 'CodeEntry (:doc |)
+        'InteractionResponseHost $ %{} 'CodeEntry
           :code $ quote $ deftrait InteractionResponseHost
             :outputs $ JsNullish JsArray
             :id 'String
             :status 'String
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'InteractionResult $ %{} 'CodeEntry (:doc |)
+        'InteractionResult $ %{} 'CodeEntry
           :code $ quote $ defstruct InteractionResult (:id String) (:status genai.sdk/InteractionStatus)
             :outputs $ Option $ List (Map Tag JsonValue)
             :model $ Option String
@@ -483,22 +434,19 @@
             :role $ Option String
             :object $ Option String
             :usage $ Option genai.sdk/SdkUsage
-          :examples $ []
           :schema $ quote StructDef
-        'InteractionStatus $ %{} 'CodeEntry (:doc |)
+        'InteractionStatus $ %{} 'CodeEntry
           :code $ quote $ defenum InteractionStatus (:completed) (:failed) (:in-progress) (:cancelled) (:incomplete) (:requires-action)
-          :examples $ []
           :schema $ quote EnumDef
-        'InteractionsHost $ %{} 'CodeEntry (:doc |)
+        'InteractionsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait InteractionsHost
             .cancel $ Fn genai.sdk/InteractionsHost String (-> genai.sdk/InteractionResponseHost) (:async)
             .create $ Fn genai.sdk/InteractionsHost JsObject (-> genai.sdk/InteractionResponseHost) (:async)
             .delete $ Fn genai.sdk/InteractionsHost String (-> JsValue) (:async)
             .get $ Fn genai.sdk/InteractionsHost String (-> genai.sdk/InteractionResponseHost) (:async)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'ListParams $ %{} 'CodeEntry (:doc |)
+        'ListParams $ %{} 'CodeEntry
           :code $ quote $ defstruct ListParams
             :page-size $ Option Number
             :page-token $ Option String
@@ -506,16 +454,14 @@
             :query-base $ Option Bool
             :http-options $ Option JsObject
             :abort-signal $ Option host/AbortSignalHost
-          :examples $ []
           :schema $ quote StructDef
-        'ModalityTokenUsage $ %{} 'CodeEntry (:doc |)
+        'ModalityTokenUsage $ %{} 'CodeEntry
           :code $ quote $ defstruct ModalityTokenUsage
             :modality $ Option String
             :tokens $ Option Number
             :extra $ Map Tag JsonValue
-          :examples $ []
           :schema $ quote StructDef
-        'ModelInfoHost $ %{} 'CodeEntry (:doc |)
+        'ModelInfoHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ModelInfoHost
             :name $ JsNullish String
             :displayName $ JsNullish String
@@ -523,10 +469,9 @@
             :version $ JsNullish String
             :inputTokenLimit $ JsNullish Number
             :outputTokenLimit $ JsNullish Number
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'ModelsHost $ %{} 'CodeEntry (:doc |)
+        'ModelsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ModelsHost
             .generateContent $ Fn genai.sdk/ModelsHost JsObject (-> genai.sdk/GenerateResponseHost) (:async)
             .generateContentStream $ Fn genai.sdk/ModelsHost JsObject (-> JsObject) (:async)
@@ -535,25 +480,22 @@
             .countTokens $ Fn genai.sdk/ModelsHost JsObject (-> JsObject) (:async)
             .get $ Fn genai.sdk/ModelsHost JsObject (-> genai.sdk/ModelInfoHost) (:async)
             .list $ Fn genai.sdk/ModelsHost (JsNullish JsObject) (-> JsObject) (:async)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'PartHost $ %{} 'CodeEntry (:doc |)
+        'PartHost $ %{} 'CodeEntry
           :code $ quote $ deftrait PartHost
             :text $ JsNullish String
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'RequestConfig $ %{} 'CodeEntry (:doc |)
+        'RequestConfig $ %{} 'CodeEntry
           :code $ quote $ defstruct RequestConfig
             :http-options $ Option JsObject
             :abort-signal $ Option host/AbortSignalHost
-          :examples $ []
           :schema $ quote StructDef
-        'SdkPayload $ %{} 'CodeEntry (:doc |)
+        'SdkPayload $ %{} 'CodeEntry
           :code $ quote $ defunion SdkPayload String JsValue JsonValue
-          :examples $ []
-        'SdkUsage $ %{} 'CodeEntry (:doc |)
+          :schema $ quote UnionDef
+        'SdkUsage $ %{} 'CodeEntry
           :code $ quote $ defstruct SdkUsage
             :total_tokens $ Option Number
             :total_input_tokens $ Option Number
@@ -565,36 +507,31 @@
             :cached_tokens_by_modality $ Option $ List genai.sdk/ModalityTokenUsage
             :output_tokens_by_modality $ Option $ List genai.sdk/ModalityTokenUsage
             :tool_use_tokens_by_modality $ Option $ List genai.sdk/ModalityTokenUsage
-          :examples $ []
           :schema $ quote StructDef
-        'StreamChunkOutput $ %{} 'CodeEntry (:doc |)
+        'StreamChunkOutput $ %{} 'CodeEntry
           :code $ quote $ defstruct StreamChunkOutput
             :text $ Option String
             :thinking? Bool
-          :examples $ []
           :schema $ quote StructDef
-        'TextContent $ %{} 'CodeEntry (:doc |)
+        'TextContent $ %{} 'CodeEntry
           :code $ quote $ defstruct TextContent
             :text $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'ThoughtContent $ %{} 'CodeEntry (:doc |)
+        'ThoughtContent $ %{} 'CodeEntry
           :code $ quote $ defstruct ThoughtContent
             :signature $ Option String
             :summary $ Option $ List JsonValue
-          :examples $ []
           :schema $ quote StructDef
-        'ToolEntry $ %{} 'CodeEntry (:doc |)
+        'ToolEntry $ %{} 'CodeEntry
           :code $ quote $ defunion ToolEntry JsValue JsonValue
             Map Tag $ Map Tag Unit
-          :examples $ []
-        'Turn $ %{} 'CodeEntry (:doc |)
+          :schema $ quote UnionDef
+        'Turn $ %{} 'CodeEntry
           :code $ quote $ defstruct Turn
             :role $ Option String
             :content genai.sdk/SdkPayload
-          :examples $ []
           :schema $ quote StructDef
-        'TypedHttpOptions $ %{} 'CodeEntry (:doc |)
+        'TypedHttpOptions $ %{} 'CodeEntry
           :code $ quote $ defstruct TypedHttpOptions
             :base-url $ Option String
             :base-url-resource-scope $ Option HttpResourceScope
@@ -603,21 +540,19 @@
             :timeout $ Option Number
             :extra-body $ Option $ Map String JsonValue
             :retry-options $ Option HttpRetryOptions
-          :examples $ []
           :schema $ quote StructDef
-        'UploadFile $ %{} 'CodeEntry (:doc |)
+        'UploadFile $ %{} 'CodeEntry
           :code $ quote $ defunion UploadFile String browser/BlobHost
-          :examples $ []
-        'UploadFileConfig $ %{} 'CodeEntry (:doc |)
+          :schema $ quote UnionDef
+        'UploadFileConfig $ %{} 'CodeEntry
           :code $ quote $ defstruct UploadFileConfig
             :name $ Option String
             :mime-type $ Option String
             :display-name $ Option String
             :http-options $ Option JsObject
             :abort-signal $ Option host/AbortSignalHost
-          :examples $ []
           :schema $ quote StructDef
-        'UploadedFileHost $ %{} 'CodeEntry (:doc |)
+        'UploadedFileHost $ %{} 'CodeEntry
           :code $ quote $ deftrait UploadedFileHost
             :name $ JsNullish String
             :displayName $ JsNullish String
@@ -626,17 +561,15 @@
             :sizeBytes $ JsNullish String
             :createTime $ JsNullish String
             :expirationTime $ JsNullish String
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
-        'Usage $ %{} 'CodeEntry (:doc |)
+        'Usage $ %{} 'CodeEntry
           :code $ quote $ defstruct Usage
             :input-tokens $ Option Number
             :output-tokens $ Option Number
             :total-tokens $ Option Number
-          :examples $ []
           :schema $ quote StructDef
-        'cached-content-config->js $ %{} 'CodeEntry (:doc |)
+        'cached-content-config->js $ %{} 'CodeEntry
           :code $ quote $ defn cached-content-config->js (cfg)
             let
                 contents $ :contents cfg
@@ -654,40 +587,35 @@
                 :kmsKeyName $ option->js $ :kms-key-name cfg
                 :httpOptions $ option->js $ :http-options cfg
                 :abortSignal $ option->js $ :abort-signal cfg
-          :examples $ []
           :schema $ quote $ Fn CreateCachedContentConfig (-> JsObject) (:features :js-ffi)
-        'caches-create! $ %{} 'CodeEntry (:doc |)
+        'caches-create! $ %{} 'CodeEntry
           :code $ quote $ defn caches-create! (client model cfg)
             fn-type $ Fn GoogleClientHost String (Option CreateCachedContentConfig) (-> CachedContentHost) (:features :js-ffi) (:async)
             calcit.js/js-await $ .create (.-caches client)
               js-object (:model model)
                 :config $ option-map->js cfg cached-content-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (Option CreateCachedContentConfig) (-> CachedContentHost) (:features :js-ffi) (:async)
-        'caches-delete! $ %{} 'CodeEntry (:doc |)
+        'caches-delete! $ %{} 'CodeEntry
           :code $ quote $ defn caches-delete! (client name cfg)
             fn-type $ Fn GoogleClientHost String (Option RequestConfig) (-> JsObject) (:features :js-ffi) (:async)
             calcit.js/js-await $ .delete (.-caches client)
               js-object (:name name)
                 :config $ option-map->js cfg request-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (Option RequestConfig) (-> JsObject) (:features :js-ffi) (:async)
-        'caches-get! $ %{} 'CodeEntry (:doc |)
+        'caches-get! $ %{} 'CodeEntry
           :code $ quote $ defn caches-get! (client name cfg)
             fn-type $ Fn GoogleClientHost String (Option RequestConfig) (-> CachedContentHost) (:features :js-ffi) (:async)
             calcit.js/js-await $ .get (.-caches client)
               js-object (:name name)
                 :config $ option-map->js cfg request-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (Option RequestConfig) (-> CachedContentHost) (:features :js-ffi) (:async)
-        'caches-list! $ %{} 'CodeEntry (:doc |)
+        'caches-list! $ %{} 'CodeEntry
           :code $ quote $ defn caches-list! (client cfg)
             fn-type $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
             calcit.js/js-await $ .list (.-caches client)
               js-object $ :config $ option-map->js cfg list-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
-        'chat-get-history $ %{} 'CodeEntry (:doc |)
+        'chat-get-history $ %{} 'CodeEntry
           :code $ quote $ defn chat-get-history (chat)
             match
               js->json-value $ .getHistory chat
@@ -715,33 +643,29 @@
                         _ $ raise "|expected object turn in chat history"
                   _ $ []
               _ $ []
-          :examples $ []
           :schema $ quote $ Fn ChatHost
             -> $ List ChatHistoryTurn
             :features :js-ffi
-        'chat-send-message! $ %{} 'CodeEntry (:doc |)
+        'chat-send-message! $ %{} 'CodeEntry
           :code $ quote $ defn chat-send-message! (chat message config)
             fn-type $ Fn ChatHost SdkPayload (Option GenerationConfig) (-> GenerateResponseHost) (:features :js-ffi) (:async)
             calcit.js/js-await $ .sendMessage chat $ js-object
               :message $ maybe-to-js-data message
               :config $ option-map->js config generation-config->js
-          :examples $ []
           :schema $ quote $ Fn ChatHost SdkPayload (Option GenerationConfig) (-> GenerateResponseHost) (:features :js-ffi) (:async)
-        'chat-send-message-stream! $ %{} 'CodeEntry (:doc |)
+        'chat-send-message-stream! $ %{} 'CodeEntry
           :code $ quote $ defn chat-send-message-stream! (chat message config)
             fn-type $ Fn ChatHost SdkPayload (Option GenerationConfig) (-> JsObject) (:features :js-ffi) (:async)
             calcit.js/js-await $ .sendMessageStream chat $ js-object
               :message $ maybe-to-js-data message
               :config $ option-map->js config generation-config->js
-          :examples $ []
           :schema $ quote $ Fn ChatHost SdkPayload (Option GenerationConfig) (-> JsObject) (:features :js-ffi) (:async)
-        'chats-create $ %{} 'CodeEntry (:doc |)
+        'chats-create $ %{} 'CodeEntry
           :code $ quote $ defn chats-create (client model config history)
             .create (.-chats client)
               js-object (:model model)
                 :config $ option-map->js config generation-config->js
                 :history $ option-map->js history history->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (Option GenerationConfig)
             Option $ List ChatHistoryTurn
             -> ChatHost
@@ -773,7 +697,6 @@
                   :cachedContent $ option->js cached-content
                   :abortSignal $ option->js signal
                   :httpOptions $ option->js http-opts
-          :examples $ []
           :schema $ quote $ Fn ContentConfig (-> JsObject) (:features :js-ffi)
         'extract-content-parts $ %{} 'CodeEntry
           :doc "|extracts candidates[0].content.parts from a non-streaming generateContent response"
@@ -798,7 +721,6 @@
                             (:object m) (json-object->tag-map m)
                             _ $ raise "|expected object part in candidates[0].content.parts"
                       _ $ raise "|expected array in candidates[0].content.parts"
-          :examples $ []
           :schema $ quote $ Fn T
             -> $ Option $ List (Map Tag JsonValue)
             :generics T
@@ -818,11 +740,10 @@
                     fn (inner) (json-get inner |imageBytes)
                   (:none) None
                   (:some bytes) (json-as-string bytes)
-          :examples $ []
           :schema $ quote $ Fn JsObject
             -> $ Option String
             :features :js-ffi
-        'extract-outputs $ %{} 'CodeEntry (:doc |)
+        'extract-outputs $ %{} 'CodeEntry
           :code $ quote $ defn extract-outputs (interaction)
             let
                 outputs $ .unwrap-or (:outputs interaction) ([])
@@ -850,7 +771,6 @@
                   .unwrap-or text-output $ {}
                   , :text
               ExtractedInteractionOutput :text text :function-calls calls :interaction-id (:id interaction) :status $ :status interaction
-          :examples $ []
           :schema $ quote $ Fn InteractionResult (-> ExtractedInteractionOutput)
         'extract-stream-chunk $ %{} 'CodeEntry
           :doc "|extracts text and thinking? from a stream chunk, returns {:text :thinking?} map; handles optional chaining"
@@ -899,9 +819,8 @@
                           (:none) None
                           (:some reason) (json-as-string reason)
               StreamChunkOutput :text fallback :thinking? thinking?
-          :examples $ []
           :schema $ quote $ Fn GenerateResponseHost (-> StreamChunkOutput) (:features :js-ffi)
-        'extract-text $ %{} 'CodeEntry (:doc |)
+        'extract-text $ %{} 'CodeEntry
           :code $ quote $ defn extract-text (result)
             match (extract-content-parts result)
               (:none) None
@@ -909,54 +828,47 @@
                 match (first parts)
                   (:none) None
                   (:some part) (read-string-field part :text)
-          :examples $ []
           :schema $ quote $ Fn GenerateResponseHost
             -> $ Option String
             :features :js-ffi
-        'files-delete! $ %{} 'CodeEntry (:doc |)
+        'files-delete! $ %{} 'CodeEntry
           :code $ quote $ defn files-delete! (client name cfg)
             fn-type $ Fn GoogleClientHost String (Option RequestConfig) (-> JsObject) (:features :js-ffi) (:async)
             calcit.js/js-await $ .delete (.-files client)
               js-object (:name name)
                 :config $ option-map->js cfg request-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (Option RequestConfig) (-> JsObject) (:features :js-ffi) (:async)
-        'files-get! $ %{} 'CodeEntry (:doc |)
+        'files-get! $ %{} 'CodeEntry
           :code $ quote $ defn files-get! (client name cfg)
             fn-type $ Fn GoogleClientHost String (Option RequestConfig) (-> UploadedFileHost) (:features :js-ffi) (:async)
             calcit.js/js-await $ .get (.-files client)
               js-object (:name name)
                 :config $ option-map->js cfg request-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (Option RequestConfig) (-> UploadedFileHost) (:features :js-ffi) (:async)
-        'files-list! $ %{} 'CodeEntry (:doc |)
+        'files-list! $ %{} 'CodeEntry
           :code $ quote $ defn files-list! (client cfg)
             fn-type $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
             calcit.js/js-await $ .list (.-files client)
               js-object $ :config $ option-map->js cfg list-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
-        'files-upload! $ %{} 'CodeEntry (:doc |)
+        'files-upload! $ %{} 'CodeEntry
           :code $ quote $ defn files-upload! (client file cfg)
             fn-type $ Fn GoogleClientHost UploadFile (Option UploadFileConfig) (-> UploadedFileHost) (:features :js-ffi) (:async)
             calcit.js/js-await $ .upload (.-files client)
               js-object (:file file)
                 :config $ option-map->js cfg upload-file-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost UploadFile (Option UploadFileConfig) (-> UploadedFileHost) (:features :js-ffi) (:async)
         'generate-content! $ %{} 'CodeEntry
           :doc "|async, calls models.generateContent with ContentConfig, returns full response (non-streaming)"
           :code $ quote $ defn generate-content! (client cfg)
             fn-type $ Fn GoogleClientHost ContentConfig (-> GenerateResponseHost) (:features :js-ffi) (:async)
             calcit.js/js-await $ .generateContent (.-models client) (content-config->js cfg)
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost ContentConfig (-> GenerateResponseHost) (:features :js-ffi) (:async)
         'generate-content-stream! $ %{} 'CodeEntry
           :doc "|async, calls models.generateContentStream with ContentConfig, returns stream for js-for-await"
           :code $ quote $ defn generate-content-stream! (client cfg)
             fn-type $ Fn GoogleClientHost ContentConfig (-> JsObject) (:features :js-ffi) (:async)
             calcit.js/js-await $ .generateContentStream (.-models client) (content-config->js cfg)
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost ContentConfig (-> JsObject) (:features :js-ffi) (:async)
         'generate-images! $ %{} 'CodeEntry
           :doc "|async, calls models.generateImages with ImageGenConfig, returns image generation response"
@@ -975,9 +887,8 @@
                     :includeRaiReason $ option->js include-rai
                     :httpOptions $ option->js http-opts
                     :abortSignal $ option->js signal
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost ImageGenConfig (-> JsObject) (:features :js-ffi) (:async)
-        'generation-config->js $ %{} 'CodeEntry (:doc |)
+        'generation-config->js $ %{} 'CodeEntry
           :code $ quote $ defn generation-config->js (cfg)
             js-object
               :temperature $ option->js $ :temperature cfg
@@ -987,9 +898,8 @@
               :candidateCount $ option->js $ :candidate-count cfg
               :stopSequences $ option->js $ :stop-sequences cfg
               :responseMimeType $ option->js $ :response-mime-type cfg
-          :examples $ []
           :schema $ quote $ Fn GenerationConfig (-> JsObject) (:features :js-ffi)
-        'history->js $ %{} 'CodeEntry (:doc |)
+        'history->js $ %{} 'CodeEntry
           :code $ quote $ defn history->js (history)
             calcit.js/js-array & $ map history $ fn (turn)
               js-object
@@ -997,15 +907,13 @@
                 :parts $ option-map->js (:parts turn)
                   fn (ps)
                     calcit.js/js-array & $ .map ps tag-json-map->js
-          :examples $ []
           :schema $ quote $ Fn (List ChatHistoryTurn) (-> JsObject) (:features :js-ffi)
-        'inline-audio $ %{} 'CodeEntry (:doc |)
+        'inline-audio $ %{} 'CodeEntry
           :code $ quote $ defn inline-audio (data mime-type)
             {} $ :inline_data $ {} (:data data) (:mime_type mime-type)
-          :examples $ []
           :schema $ quote $ Fn String String
             -> $ Map Tag $ Map Tag String
-        'input->js $ %{} 'CodeEntry (:doc |)
+        'input->js $ %{} 'CodeEntry
           :code $ quote $ defn input->js (v)
             match (try-decode-map-as v 'String)
               (:ok text)
@@ -1039,33 +947,28 @@
                                   if (js-nullish? content) js-v $ js-value:from $ calcit.js/js-array
                                     js-object (:type |text) (:text content)
                             (:none) js-v
-          :examples $ []
           :schema $ quote $ Fn T (-> JsValue) (:generics T) (:features :js-ffi)
-        'interactions-cancel! $ %{} 'CodeEntry (:doc |)
+        'interactions-cancel! $ %{} 'CodeEntry
           :code $ quote $ defn interactions-cancel! (client id)
             fn-type $ Fn GoogleClientHost String (-> InteractionResponseHost) (:features :js-ffi) (:async)
             calcit.js/js-await $ .cancel (.-interactions client) id
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (-> InteractionResponseHost) (:features :js-ffi) (:async)
-        'interactions-create! $ %{} 'CodeEntry (:doc |)
+        'interactions-create! $ %{} 'CodeEntry
           :code $ quote $ defn interactions-create! (client params)
             fn-type $ Fn GoogleClientHost CreateParams (-> InteractionResult) (:features :js-ffi) (:async)
             normalize-interaction $ calcit.js/js-await $ .create (.-interactions client) (params->js params)
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost CreateParams (-> InteractionResult) (:features :js-ffi) (:async)
-        'interactions-delete! $ %{} 'CodeEntry (:doc |)
+        'interactions-delete! $ %{} 'CodeEntry
           :code $ quote $ defn interactions-delete! (client id)
             fn-type $ Fn GoogleClientHost String (-> JsValue) (:features :js-ffi) (:async)
             calcit.js/js-await $ .delete (.-interactions client) id
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (-> JsValue) (:features :js-ffi) (:async)
-        'interactions-get! $ %{} 'CodeEntry (:doc |)
+        'interactions-get! $ %{} 'CodeEntry
           :code $ quote $ defn interactions-get! (client id)
             fn-type $ Fn GoogleClientHost String (-> InteractionResult) (:features :js-ffi) (:async)
             normalize-interaction $ calcit.js/js-await $ .get (.-interactions client) id
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (-> InteractionResult) (:features :js-ffi) (:async)
-        'js->json-value $ %{} 'CodeEntry (:doc |)
+        'js->json-value $ %{} 'CodeEntry
           :code $ quote $ defn js->json-value (v)
             match
               js-nullish->option $ js/JSON.stringify v
@@ -1075,47 +978,42 @@
                   json:parse $ js-ffi.contract/expect-string |json raw
                   (:ok jv) (Some jv)
                   (:err msg) (raise msg)
-          :examples $ []
           :schema $ quote $ Fn T
             -> $ Option JsonValue
             :generics T
             :features :js-ffi
-        'json-as-bool $ %{} 'CodeEntry (:doc |)
+        'json-as-bool $ %{} 'CodeEntry
           :code $ quote $ defn json-as-bool (v)
             match v
               (:bool b) (Some b)
               (:null) None
               _ $ raise "|expected JSON bool"
-          :examples $ []
           :schema $ quote $ Fn JsonValue
             -> $ Option Bool
-        'json-as-number $ %{} 'CodeEntry (:doc |)
+        'json-as-number $ %{} 'CodeEntry
           :code $ quote $ defn json-as-number (v)
             match v
               (:number n) (Some n)
               (:null) None
               _ $ raise "|expected JSON number"
-          :examples $ []
           :schema $ quote $ Fn JsonValue
             -> $ Option Number
-        'json-as-string $ %{} 'CodeEntry (:doc |)
+        'json-as-string $ %{} 'CodeEntry
           :code $ quote $ defn json-as-string (v)
             match v
               (:string s) (Some s)
               (:null) None
               _ $ raise "|expected JSON string"
-          :examples $ []
           :schema $ quote $ Fn JsonValue
             -> $ Option String
-        'json-get $ %{} 'CodeEntry (:doc |)
+        'json-get $ %{} 'CodeEntry
           :code $ quote $ defn json-get (v key)
             match v
               (:object m) (get m key)
               _ None
-          :examples $ []
           :schema $ quote $ Fn JsonValue String
             -> $ Option JsonValue
-        'json-map->js $ %{} 'CodeEntry (:doc |)
+        'json-map->js $ %{} 'CodeEntry
           :code $ quote $ defn json-map->js (m)
             let
                 obj $ js-object
@@ -1123,17 +1021,15 @@
                 calcit.js/aset acc (nth pair 0)
                   json-value->js $ nth pair 1
                 , acc
-          :examples $ []
           :schema $ quote $ Fn (Map String JsonValue) (-> JsObject) (:features :js-ffi)
-        'json-nth $ %{} 'CodeEntry (:doc |)
+        'json-nth $ %{} 'CodeEntry
           :code $ quote $ defn json-nth (v idx)
             match v
               (:array xs) (get xs idx)
               _ None
-          :examples $ []
           :schema $ quote $ Fn JsonValue Number
             -> $ Option JsonValue
-        'json-object->legacy-map $ %{} 'CodeEntry (:doc |)
+        'json-object->legacy-map $ %{} 'CodeEntry
           :code $ quote $ defn json-object->legacy-map (m)
             .fold (.to-list m) ({})
               fn (acc pair)
@@ -1143,11 +1039,10 @@
                 assoc acc
                   to-tag $ nth pair 0
                   json-value->legacy-value $ nth pair 1
-          :examples $ []
           :schema $ quote $ Fn (Map String JsonValue)
             -> $ Map Tag JsValue
             :features :js-ffi
-        'json-object->tag-map $ %{} 'CodeEntry (:doc |)
+        'json-object->tag-map $ %{} 'CodeEntry
           :code $ quote $ defn json-object->tag-map (m)
             .fold (.to-list m) ({})
               fn (acc pair)
@@ -1156,15 +1051,13 @@
                 assoc acc
                   to-tag $ nth pair 0
                   nth pair 1
-          :examples $ []
           :schema $ quote $ Fn (Map String JsonValue)
             -> $ Map Tag JsonValue
-        'json-value->js $ %{} 'CodeEntry (:doc |)
+        'json-value->js $ %{} 'CodeEntry
           :code $ quote $ defn json-value->js (v)
             js-value:from $ js/JSON.parse $ .to-json v
-          :examples $ []
           :schema $ quote $ Fn JsonValue (-> JsValue) (:features :js-ffi)
-        'json-value->legacy-value $ %{} 'CodeEntry (:doc |)
+        'json-value->legacy-value $ %{} 'CodeEntry
           :code $ quote $ defn json-value->legacy-value (v)
             match v
               (:null) (js-value:from js/null)
@@ -1175,9 +1068,8 @@
                 js-value:from $ .map xs json-value->legacy-value
               (:object m)
                 js-value:from $ json-object->legacy-map m
-          :examples $ []
           :schema $ quote $ Fn JsonValue (-> JsValue) (:features :js-ffi)
-        'list-config->js $ %{} 'CodeEntry (:doc |)
+        'list-config->js $ %{} 'CodeEntry
           :code $ quote $ defn list-config->js (cfg)
             js-object
               :httpOptions $ option->js $ :http-options cfg
@@ -1186,7 +1078,6 @@
               :pageToken $ option->js $ :page-token cfg
               :filter $ option->js $ :filter cfg
               :queryBase $ option->js $ :query-base cfg
-          :examples $ []
           :schema $ quote $ Fn ListParams (-> JsObject) (:features :js-ffi)
         'make-abort-signal $ %{} 'CodeEntry
           :doc "|creates AbortController, stores in *abort-control atom, returns signal; pass atom for external abort control"
@@ -1195,13 +1086,11 @@
                 controller $ js-ffi.shared/abort-controller-create
               reset! *abort-control controller
               js-ffi.shared/abort-signal controller
-          :examples $ []
           :schema $ quote $ Fn (Ref Dynamic) (-> host/AbortSignalHost) (:features :js-ffi :state)
         'make-http-options $ %{} 'CodeEntry
           :doc "|creates httpOptions JS object with baseUrl for proxy endpoint"
           :code $ quote $ defn make-http-options (base-url)
             js-object $ :baseUrl base-url
-          :examples $ []
           :schema $ quote $ Fn String (-> JsObject) (:features :js-ffi)
         'make-search-tools $ %{} 'CodeEntry
           :doc "|Build tool entries with empty option maps for Google Search and URL Context. Returns None when neither tool is enabled."
@@ -1215,7 +1104,6 @@
                     [] $ {} $ :urlContext ({})
                     []
               if (empty? tools) None $ Some tools
-          :examples $ []
           :schema $ quote $ Fn Bool Bool
             -> $ Option $ List
               Map Tag $ Map Tag Unit
@@ -1223,15 +1111,13 @@
           :doc "|creates thinkingConfig JS object with thinkingBudget and includeThoughts fields"
           :code $ quote $ defn make-thinking-config (budget include-thoughts?)
             js-object (:thinkingBudget budget) (:includeThoughts include-thoughts?)
-          :examples $ []
           :schema $ quote $ Fn Number Bool (-> JsObject) (:features :js-ffi)
-        'maybe-to-js-data $ %{} 'CodeEntry (:doc |)
+        'maybe-to-js-data $ %{} 'CodeEntry
           :code $ quote $ defn maybe-to-js-data (x)
             match (try-decode-map-as x 'JsonValue)
               (:ok jv) (json-value->js jv)
               (:err _)
                 js-value:from $ calcit.js/to-js-data x
-          :examples $ []
           :schema $ quote $ Fn T (-> JsValue) (:generics T) (:features :js-ffi)
         'messages->contents $ %{} 'CodeEntry
           :doc "|converts Calcit messages [{:role :user/:assistant :content str}] to Gemini contents format [{role parts:[{text}]}]"
@@ -1247,60 +1133,53 @@
                 js-object
                   :role $ if (= role :assistant) |model |user
                   :parts $ calcit.js/js-array $ js-object (:text text)
-          :examples $ []
           :schema $ quote $ Fn
             List $ Map Tag ChatMessageField
             -> JsObject
             :features :js-ffi
-        'models-compute-tokens! $ %{} 'CodeEntry (:doc |)
+        'models-compute-tokens! $ %{} 'CodeEntry
           :code $ quote $ defn models-compute-tokens! (client model contents config)
             fn-type $ Fn GoogleClientHost String SdkPayload (Option GenerationConfig) (-> JsObject) (:features :js-ffi) (:async)
             calcit.js/js-await $ .computeTokens (.-models client)
               js-object (:model model)
                 :contents $ maybe-to-js-data contents
                 :config $ option-map->js config generation-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String SdkPayload (Option GenerationConfig) (-> JsObject) (:features :js-ffi) (:async)
-        'models-count-tokens! $ %{} 'CodeEntry (:doc |)
+        'models-count-tokens! $ %{} 'CodeEntry
           :code $ quote $ defn models-count-tokens! (client model contents config)
             fn-type $ Fn GoogleClientHost String SdkPayload (Option GenerationConfig) (-> CountTokensResponse) (:features :js-ffi) (:async)
             normalize-count-tokens $ calcit.js/js-await $ .countTokens (.-models client)
               js-object (:model model)
                 :contents $ maybe-to-js-data contents
                 :config $ option-map->js config generation-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String SdkPayload (Option GenerationConfig) (-> CountTokensResponse) (:features :js-ffi) (:async)
-        'models-get! $ %{} 'CodeEntry (:doc |)
+        'models-get! $ %{} 'CodeEntry
           :code $ quote $ defn models-get! (client model cfg)
             fn-type $ Fn GoogleClientHost String (Option RequestConfig) (-> ModelInfoHost) (:features :js-ffi) (:async)
             calcit.js/js-await $ .get (.-models client)
               js-object (:model model)
                 :config $ option-map->js cfg request-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost String (Option RequestConfig) (-> ModelInfoHost) (:features :js-ffi) (:async)
-        'models-list! $ %{} 'CodeEntry (:doc |)
+        'models-list! $ %{} 'CodeEntry
           :code $ quote $ defn models-list! (client cfg)
             fn-type $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
             calcit.js/js-await $ .list (.-models client)
               js-object $ :config $ option-map->js cfg list-config->js
-          :examples $ []
           :schema $ quote $ Fn GoogleClientHost (Option ListParams) (-> JsObject) (:features :js-ffi) (:async)
-        'new-client $ %{} 'CodeEntry (:doc |)
+        'new-client $ %{} 'CodeEntry
           :code $ quote $ defn new-client (api-key)
             js-cast
               calcit.js/new GoogleGenAI $ js-object $ :apiKey api-key
               , 'genai.sdk/GoogleClientHost
-          :examples $ []
           :schema $ quote $ Fn String (-> GoogleClientHost) (:features :js-ffi)
-        'new-client-with-base-url $ %{} 'CodeEntry (:doc |)
+        'new-client-with-base-url $ %{} 'CodeEntry
           :code $ quote $ defn new-client-with-base-url (api-key base-url)
             js-cast
               calcit.js/new GoogleGenAI $ js-object (:apiKey api-key)
                 :httpOptions $ js-object $ :baseUrl base-url
               , 'genai.sdk/GoogleClientHost
-          :examples $ []
           :schema $ quote $ Fn String String (-> GoogleClientHost) (:features :js-ffi)
-        'new-client-with-options $ %{} 'CodeEntry (:doc |)
+        'new-client-with-options $ %{} 'CodeEntry
           :code $ quote $ defn new-client-with-options (options)
             js-cast
               calcit.js/new GoogleGenAI $ js-object
@@ -1311,9 +1190,8 @@
                 :apiVersion $ option->js $ :api-version options
                 :httpOptions $ option->js $ :http-options options
               , 'genai.sdk/GoogleClientHost
-          :examples $ []
           :schema $ quote $ Fn ClientOptions (-> GoogleClientHost) (:features :js-ffi)
-        'normalize-count-tokens $ %{} 'CodeEntry (:doc |)
+        'normalize-count-tokens $ %{} 'CodeEntry
           :code $ quote $ defn normalize-count-tokens (value)
             match
               try-decode-map-as value $ Map Tag JsonValue
@@ -1363,9 +1241,8 @@
                           wrapper $ js-ffi.contract/expect-object |CountTokensResponse.sdkHttpResponse raw-http
                           response $ host/response-host $ js-ffi.contract/object-field |HttpResponse wrapper |responseInternal
                         Some $ CountTokensHttpResponse :host wrapper response
-          :examples $ []
           :schema $ quote $ Fn T (-> CountTokensResponse) (:generics T) (:features :js-ffi)
-        'normalize-interaction $ %{} 'CodeEntry (:doc |)
+        'normalize-interaction $ %{} 'CodeEntry
           :code $ quote $ defn normalize-interaction (value)
             match (js->json-value value)
               (:some root)
@@ -1407,9 +1284,8 @@
                       InteractionResult :id id :status status :outputs outputs :model (read-string-field data :model) :created (read-string-field data :created) :updated (read-string-field data :updated) :role (read-string-field data :role) :object (read-string-field data :object) :usage usage
                   _ $ raise "|expected JSON object for InteractionResult"
               _ $ raise "|expected JSON object for InteractionResult"
-          :examples $ []
           :schema $ quote $ Fn T (-> InteractionResult) (:generics T) (:features :js-ffi)
-        'normalize-modality-entry $ %{} 'CodeEntry (:doc |)
+        'normalize-modality-entry $ %{} 'CodeEntry
           :code $ quote $ defn normalize-modality-entry (value)
             match value
               (:object m)
@@ -1424,9 +1300,8 @@
                     extra $ dissoc (dissoc data :modality) :tokens
                   ModalityTokenUsage :modality modality :tokens tokens :extra extra
               _ $ raise "|expected JSON object for ModalityTokenUsage"
-          :examples $ []
           :schema $ quote $ Fn JsonValue (-> ModalityTokenUsage)
-        'normalize-modality-lists $ %{} 'CodeEntry (:doc |)
+        'normalize-modality-lists $ %{} 'CodeEntry
           :code $ quote $ defn normalize-modality-lists (usage)
             let
                 read-num $ fn (k)
@@ -1446,28 +1321,25 @@
                           Some $ .map items normalize-modality-entry
                         _ $ raise "|expected JSON array for modality usage list"
               SdkUsage :total_tokens (read-num :total_tokens) :total_input_tokens (read-num :total_input_tokens) :input_tokens_by_modality (read-list :input_tokens_by_modality) :total_cached_tokens (read-num :total_cached_tokens) :total_output_tokens (read-num :total_output_tokens) :total_tool_use_tokens (read-num :total_tool_use_tokens) :total_thought_tokens (read-num :total_thought_tokens) :cached_tokens_by_modality (read-list :cached_tokens_by_modality) :output_tokens_by_modality (read-list :output_tokens_by_modality) :tool_use_tokens_by_modality $ read-list :tool_use_tokens_by_modality
-          :examples $ []
           :schema $ quote $ Fn (Map Tag JsonValue) (-> SdkUsage)
-        'option->js $ %{} 'CodeEntry (:doc |)
+        'option->js $ %{} 'CodeEntry
           :code $ quote $ defn option->js (value)
             match value
               (:some payload) (maybe-to-js-data payload)
               (:none) (js-value:from js/undefined)
-          :examples $ []
           :schema $ quote $ Fn (Option T) (-> JsValue) (:generics T) (:features :js-ffi)
-        'option-map->js $ %{} 'CodeEntry (:doc |)
+        'option-map->js $ %{} 'CodeEntry
           :code $ quote $ defn option-map->js (value convert)
             match value
               (:some payload)
                 js-value:from $ convert payload
               (:none) (js-value:from js/undefined)
-          :examples $ []
           :schema $ quote $ Fn (Option T)
             Fn T (-> U) (:features :js-ffi)
             -> JsValue
             :generics T U
             :features :js-ffi
-        'params->js $ %{} 'CodeEntry (:doc |)
+        'params->js $ %{} 'CodeEntry
           :code $ quote $ defn params->js (p)
             let
                 model $ :model p
@@ -1499,9 +1371,8 @@
                 :response_format $ option->js response-format
                 :abortSignal $ option->js signal
                 :httpOptions $ option->js http-opts
-          :examples $ []
           :schema $ quote $ Fn CreateParams (-> JsObject) (:features :js-ffi)
-        'read-status $ %{} 'CodeEntry (:doc |)
+        'read-status $ %{} 'CodeEntry
           :code $ quote $ defn read-status (value)
             match value
               |completed $ InteractionStatus :completed
@@ -1511,9 +1382,8 @@
               |incomplete $ InteractionStatus :incomplete
               |requires_action $ InteractionStatus :requires-action
               _ $ raise $ str |Unknown-Interaction-status: value
-          :examples $ []
           :schema $ quote $ Fn String (-> InteractionStatus)
-        'read-string-field $ %{} 'CodeEntry (:doc |)
+        'read-string-field $ %{} 'CodeEntry
           :code $ quote $ defn read-string-field (data field)
             match (get data field)
               (:none) None
@@ -1522,17 +1392,15 @@
                   (:null) None
                   (:string text) (Some text)
                   _ $ raise "|expected string field"
-          :examples $ []
           :schema $ quote $ Fn (Map Tag JsonValue) Tag
             -> $ Option String
-        'request-config->js $ %{} 'CodeEntry (:doc |)
+        'request-config->js $ %{} 'CodeEntry
           :code $ quote $ defn request-config->js (cfg)
             js-object
               :httpOptions $ option->js $ :http-options cfg
               :abortSignal $ option->js $ :abort-signal cfg
-          :examples $ []
           :schema $ quote $ Fn RequestConfig (-> JsObject) (:features :js-ffi)
-        'select-present-fields $ %{} 'CodeEntry (:doc |)
+        'select-present-fields $ %{} 'CodeEntry
           :code $ quote $ defn select-present-fields (data fields)
             .fold fields ({})
               fn (acc field)
@@ -1543,10 +1411,9 @@
                     match value
                       (:null) acc
                       _ $ assoc acc field value
-          :examples $ []
           :schema $ quote $ Fn (Map Tag JsonValue) (List Tag)
             -> $ Map Tag JsonValue
-        'tag-json-map->js $ %{} 'CodeEntry (:doc |)
+        'tag-json-map->js $ %{} 'CodeEntry
           :code $ quote $ defn tag-json-map->js (m)
             let
                 obj $ js-object
@@ -1555,15 +1422,13 @@
                   to-string $ nth pair 0
                   json-value->js $ nth pair 1
                 , acc
-          :examples $ []
           :schema $ quote $ Fn (Map Tag JsonValue) (-> JsObject) (:features :js-ffi)
-        'text-part $ %{} 'CodeEntry (:doc |)
+        'text-part $ %{} 'CodeEntry
           :code $ quote $ defn text-part (text)
             {} $ :text text
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Map Tag String
-        'typed-http-options->js $ %{} 'CodeEntry (:doc |)
+        'typed-http-options->js $ %{} 'CodeEntry
           :code $ quote $ defn typed-http-options->js (options)
             js-object
               :baseUrl $ option->js $ :base-url options
@@ -1582,9 +1447,8 @@
                   js-value:from $ js-object $ :attempts
                     option->js $ :attempts retry
                 (:none) (js-value:from js/undefined)
-          :examples $ []
           :schema $ quote $ Fn TypedHttpOptions (-> JsObject) (:features :js-ffi)
-        'upload-file-config->js $ %{} 'CodeEntry (:doc |)
+        'upload-file-config->js $ %{} 'CodeEntry
           :code $ quote $ defn upload-file-config->js (cfg)
             js-object
               :name $ option->js $ :name cfg
@@ -1592,24 +1456,21 @@
               :displayName $ option->js $ :display-name cfg
               :httpOptions $ option->js $ :http-options cfg
               :abortSignal $ option->js $ :abort-signal cfg
-          :examples $ []
           :schema $ quote $ Fn UploadFileConfig (-> JsObject) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns genai.sdk
-          :require
-            |@google/genai :refer $ GoogleGenAI
-            js-ffi.shared :as host
-            js-ffi.browser :as browser
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns genai.sdk $ :require
+          |@google/genai :refer $ GoogleGenAI
+          js-ffi.shared :as host
+          js-ffi.browser :as browser
     'genai.test-config $ %{} 'FileEntry
       :defs $ {}
-        'expect-json $ %{} 'CodeEntry (:doc |)
+        'expect-json $ %{} 'CodeEntry
           :code $ quote $ defn expect-json (source)
             match (json:parse source)
               (:ok payload) payload
               (:err message) (raise message)
-          :examples $ []
           :schema $ quote $ Fn String (-> JsonValue)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             assert=
               expect-json "|{\"model\":\"fixture\",\"input\":[{\"type\":\"text\",\"text\":\"hello\"}],\"background\":false,\"store\":false,\"config\":{\"temperature\":0,\"maxOutputTokens\":12}}"
@@ -1740,16 +1601,13 @@
             assert= (expect-json "|{\"ok\":true}")
               parse-json-ok |maybe-js-json $ genai.sdk/maybe-to-js-data $ js-object (:ok true)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'parse-json-ok $ %{} 'CodeEntry (:doc |)
+        'parse-json-ok $ %{} 'CodeEntry
           :code $ quote $ defn parse-json-ok (label value)
             match
               json:parse $ js-ffi.contract/expect-string label $ js/JSON.stringify value
               (:ok payload) payload
               (:err message) (raise message)
-          :examples $ []
           :schema $ quote $ Fn String T (-> JsonValue) (:generics T) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns genai.test-config
-          :require (genai.sdk :as sdk) (js-ffi.contract :as contract)
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns genai.test-config $ :require (genai.sdk :as sdk) (js-ffi.contract :as contract)
