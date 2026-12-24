@@ -3,4 +3,4 @@
   :version |0.0.9
   :dependencies $ {} (|Respo/respo-ui.calcit |0.16.27)
     |Respo/respo.calcit |0.20.25
-    |calcit-lang/js-ffi |0.2.56
+    |calcit-lang/js-ffi |0.2.55
