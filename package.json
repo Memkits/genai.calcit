@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "@calcit/procs": "0.78.0",
     "@google/genai": "^1.47.0"
   },
   "devDependencies": {
