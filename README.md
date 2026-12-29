@@ -6,7 +6,9 @@
 
 ## 使用者影响
 
-当前升级到 Calcit **0.78.0**（CLI 与 `@calcit/procs` 对齐 `0.78.0`），同步升级依赖至 `Respo/respo.calcit` **0.20.25**、`Respo/respo-ui.calcit` **0.16.27**、`calcit-lang/js-ffi` **0.2.56**。
+当前升级到 `0.1.0`（要求 Calcit `>=0.80.6`，同步升级依赖至 `Respo/respo.calcit` **0.21.4**、`Respo/respo-ui.calcit` **0.18.0**、`calcit-lang/js-ffi` **0.2.58**），在 100% 保持现有 `genai.sdk` / `genai.main` / `genai.test-config` 兼容性的前提下，新增三个纯跨后端（Native / JS / WASM 通用、零 JS FFI 依赖）的 LLM 应用工具命名空间：`genai.tools`、`genai.structured` 与 `genai.eval`。
+
+历史升级（Calcit **0.78.0** / `Respo/respo.calcit` **0.20.25** / `Respo/respo-ui.calcit` **0.16.27** / `calcit-lang/js-ffi` **0.2.56**）：
 
 候选 0.0.9 升级到 Calcit 0.61.0。Web 读取空文件时返回空 base64，不再因空片段而挂起；格式异常的读取结果会报错。FileReader 和 SDK 客户端构造使用受检宿主转换；若客户端缺少声明的模块字段会及早报错，检查只保证字段存在。
 
@@ -196,6 +198,33 @@ let
 
 原始 SDK 下划线状态字符串会转为上表的 Enum。归一化仅保留已建模的响应字段，
 对字段值进行运行时检查；未知状态不会伪装成成功结果。任意业务 payload 和原生宿主对象仍保持明确 FFI 边界。
+
+## LLM 应用工具层（纯跨后端：Native / JS / WASM）
+
+以下三个命名空间不依赖 JS FFI，可直接在 Native、JavaScript 与 WASM 后端使用：
+
+### `genai.tools` — Agent 工具注册与多态分发
+
+基于对象安全 trait `AiTool` 与 `(Dyn AiTool)` 实现异构工具注册、JSON Schema 导出及顺序分发：
+
+- **数据结构**：`ToolParam`、`ToolSpec`、`ToolCall`、`ToolOutcome`、`ToolRegistry`
+- **对象安全接口**：`deftrait AiTool`（`.tool-spec` 返回 `ToolSpec`；`.run-tool!` 接收 `Map String JsonValue`，返回 `Result String String`，声明 `(:features :io :state)`）
+- **核心函数**：`empty-registry`、`register-tool`（接收 `(Dyn AiTool)`，通过 `dyn:box tool AiTool` 装箱）、`list-tool-specs`（按名称排序）、`specs->json-value`、`dispatch-tool-call!`、`dispatch-tool-calls!`
+
+### `genai.structured` — 结构化输出提取、校验与修复提示
+
+从包含 Markdown 代码围栏或前后说明文字的模型输出中提取并校验类型化 JSON 对象：
+
+- **提取与解析**：`extract-json-block`（剥离 ```` ```json ... ``` ```` 围栏或定位顶层平衡 `{...}` / `[...]`）、`parse-structured-object`（返回 `Result (Map String JsonValue) String`）
+- **类型化字段提取（均返回 `Result`）**：`require-string`、`optional-string`、`require-number`、`require-bool`、`require-string-list`、`require-enum`
+- **失败重试提示**：`build-repair-prompt` 根据 `(original-output, schema-hint, validation-error)` 生成简洁确定性的 JSON 修复提示词
+
+### `genai.eval` — 确定性评测运行器与 Markdown 报告
+
+面向回归测试与离线/在线评测的确定性断言套件：
+
+- **数据结构**：`defenum EvalMatcher`（`:exact`、`:contains`、`:not-contains`、`:json-valid`、`:json-field-eq`）、`EvalCase`、`EvalResult`、`EvalSummary`
+- **核心函数**：`evaluate-response`、`run-eval-suite`（接收回调 `Fn String (-> String) (:features :io :state)`）、`format-eval-markdown`（输出汇总指标与 Markdown 结果表）
 
 ## 部署
 

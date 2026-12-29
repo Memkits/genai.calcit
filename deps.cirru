@@ -1,6 +1,6 @@
 
 {} (:calcit-version |>=0.80.6)
-  :version |0.0.11
-  :dependencies $ {} (|Respo/respo-ui.calcit |0.17.0)
-    |Respo/respo.calcit |0.21.1
-    |calcit-lang/js-ffi |0.2.55
+  :version |0.1.0
+  :dependencies $ {} (|Respo/respo-ui.calcit |0.18.0)
+    |Respo/respo.calcit |0.21.4
+    |calcit-lang/js-ffi |0.2.58
