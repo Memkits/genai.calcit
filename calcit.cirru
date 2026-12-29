@@ -28,6 +28,12 @@
           :code $ quote $ deftrait BrowserFileHost (:type 'String)
           :ffi $ {} (:backend :js) (:kind :external-object)
           :schema $ quote Trait
+        'BrowserWindowApiKeyHost $ %{} 'CodeEntry
+          :code $ quote $ deftrait BrowserWindowApiKeyHost
+            :gemini-api-key $ JsNullish String
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} $ :gemini-api-key |GEMINI_API_KEY
+          :schema $ quote Trait
         'DispatchOp $ %{} 'CodeEntry (:doc "|Web render dispatch 的 Enum 合同；当前回调忽略事件，代表值不发送。")
           :code $ quote $ defenum DispatchOp (:unhandled)
           :schema $ quote EnumDef
@@ -35,6 +41,11 @@
           :code $ quote $ deftrait FileInputTargetHost
             :files $ JsNullish JsObject
           :ffi $ {} (:backend :js) (:kind :external-object)
+          :schema $ quote Trait
+        'FileListHost $ %{} 'CodeEntry
+          :code $ quote $ deftrait FileListHost
+            .item $ Fn genai.main/FileListHost Number $ -> (JsNullish genai.main/BrowserFileHost)
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
         'FileReaderHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FileReaderHost
@@ -49,9 +60,9 @@
         'browser-api-key $ %{} 'CodeEntry
           :code $ quote $ defn browser-api-key ()
             let
-                key |GEMINI_API_KEY
                 window-host $ contract/expect-object |window js/window
-                raw $ calcit.js/js-get window-host key
+                typed-window $ js-cast window-host 'genai.main/BrowserWindowApiKeyHost
+                raw $ .-gemini-api-key typed-window
               if (js-nullish? raw) None $ Some $ js-ffi.contract/expect-string |GEMINI_API_KEY raw
           :schema $ quote $ Fn
             -> $ Option String
@@ -103,8 +114,8 @@
                   files $ input-target :files
                 if (js-nullish? files) None $ let
                     list-object $ contract/expect-object |input.files files
-                    index 0
-                    file $ calcit.js/js-get list-object index
+                    files-host $ js-cast list-object 'genai.main/FileListHost
+                    file $ files-host .item 0
                   if (js-nullish? file) None $ Some $ js-cast file 'genai.main/BrowserFileHost
           :schema $ quote $ Fn respo.dom/DomEvent
             -> $ Option BrowserFileHost
@@ -141,18 +152,19 @@
             let
                 api-key $ get-env |GEMINI_API_KEY
                 base-url $ get-env |GEMINI_BASE_URL
-              if (.none? api-key) (raise "|GEMINI_API_KEY not set")
-                let
-                    key $ .unwrap api-key
-                    client $ if (.some? base-url)
-                      sdk/new-client-with-base-url key $ .unwrap base-url
-                      sdk/new-client key
-                    params $ sdk/CreateParams :model |gemini-2.5-flash :input "|Explain how AI works in a few words."
-                    interaction $ calcit.js/js-await $ sdk/interactions-create! client params
-                    result $ sdk/extract-outputs interaction
-                  println |Response: $ .unwrap-or (:text result) |
-                  println |Status: $ :status result
-                  println |Interaction-id: $ :interaction-id result
+              match api-key
+                (:none) (raise "|GEMINI_API_KEY not set")
+                (:some key)
+                  let
+                      client $ match base-url
+                        (:some url) (sdk/new-client-with-base-url key url)
+                        (:none) (sdk/new-client key)
+                      params $ sdk/CreateParams :model |gemini-2.5-flash :input "|Explain how AI works in a few words."
+                      interaction $ calcit.js/js-await $ sdk/interactions-create! client params
+                      result $ sdk/extract-outputs interaction
+                    println |Response: $ .unwrap-or (:text result) |
+                    println |Status: $ :status result
+                    println |Interaction-id: $ :interaction-id result
             , &unit
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
         'read-as-base64 $ %{} 'CodeEntry
@@ -193,25 +205,27 @@
           :schema $ quote $ Fn (-> Unit) (:features :io)
         'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
-            render!
-              .unwrap $ respo.ffi.browser/query-selector |.app
-              comp-container (:result @*store) (:loading? @*store) (:error-msg @*store)
-                fn (file)
-                  let
-                      api-key $ match (get-env |GEMINI_API_KEY)
-                        (:some key) (Some key)
-                        (:none) (browser-api-key)
-                    match api-key
-                      (:none)
-                        do
-                          swap! *store assoc :error-msg $ Some "|Missing GEMINI_API_KEY"
-                          render-app!
-                          , &unit
-                      (:some key)
-                        do
-                          handle-transcribe! (sdk/new-client key) file
-                          , &unit
-              fn (op) &unit
+            match (respo.ffi.browser/query-selector |.app)
+              (:none) (raise "|Missing .app mount target")
+              (:some target)
+                render! target
+                  comp-container (:result @*store) (:loading? @*store) (:error-msg @*store)
+                    fn (file)
+                      let
+                          api-key $ match (get-env |GEMINI_API_KEY)
+                            (:some key) (Some key)
+                            (:none) (browser-api-key)
+                        match api-key
+                          (:none)
+                            do
+                              swap! *store assoc :error-msg $ Some "|Missing GEMINI_API_KEY"
+                              render-app!
+                              , &unit
+                          (:some key)
+                            do
+                              handle-transcribe! (sdk/new-client key) file
+                              , &unit
+                  fn (op) &unit
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'web-main! $ %{} 'CodeEntry
           :code $ quote $ defn web-main! () (println "|Web app started.") (render-app!) &unit
@@ -1015,12 +1029,7 @@
             -> $ Option JsonValue
         'json-map->js $ %{} 'CodeEntry
           :code $ quote $ defn json-map->js (m)
-            let
-                obj $ js-object
-              .fold (.to-list m) obj $ fn (acc pair)
-                calcit.js/aset acc (nth pair 0)
-                  json-value->js $ nth pair 1
-                , acc
+            js-ffi.contract/expect-object |json-map $ js/JSON.parse $ .to-json (JsonValue :object m)
           :schema $ quote $ Fn (Map String JsonValue) (-> JsObject) (:features :js-ffi)
         'json-nth $ %{} 'CodeEntry
           :code $ quote $ defn json-nth (v idx)
@@ -1086,7 +1095,10 @@
                 controller $ js-ffi.shared/abort-controller-create
               reset! *abort-control controller
               js-ffi.shared/abort-signal controller
-          :schema $ quote $ Fn (Ref Dynamic) (-> host/AbortSignalHost) (:features :js-ffi :state)
+          :schema $ quote $ Fn
+            Ref $ JsNullish host/AbortControllerHost
+            -> host/AbortSignalHost
+            :features :js-ffi :state
         'make-http-options $ %{} 'CodeEntry
           :doc "|creates httpOptions JS object with baseUrl for proxy endpoint"
           :code $ quote $ defn make-http-options (base-url)
@@ -1124,12 +1136,12 @@
           :code $ quote $ defn messages->contents (messages)
             calcit.js/js-array & $ map messages $ fn (message)
               let
-                  role $ decode-map-as
-                    .unwrap $ get message :role
-                    , 'Tag
-                  text $ decode-map-as
-                    .unwrap $ get message :content
-                    , 'String
+                  role $ match (get message :role)
+                    (:some v) (decode-map-as v 'Tag)
+                    (:none) :user
+                  text $ match (get message :content)
+                    (:some v) (decode-map-as v 'String)
+                    (:none) |
                 js-object
                   :role $ if (= role :assistant) |model |user
                   :parts $ calcit.js/js-array $ js-object (:text text)
@@ -1416,12 +1428,12 @@
         'tag-json-map->js $ %{} 'CodeEntry
           :code $ quote $ defn tag-json-map->js (m)
             let
-                obj $ js-object
-              .fold (.to-list m) obj $ fn (acc pair)
-                calcit.js/aset acc
-                  to-string $ nth pair 0
-                  json-value->js $ nth pair 1
-                , acc
+                init $ assert-type ({}) (Map String JsonValue)
+                string-map $ foldl (.to-list m) init $ fn (acc pair)
+                  assoc acc
+                    to-string $ nth pair 0
+                    nth pair 1
+              json-map->js string-map
           :schema $ quote $ Fn (Map Tag JsonValue) (-> JsObject) (:features :js-ffi)
         'text-part $ %{} 'CodeEntry
           :code $ quote $ defn text-part (text)
@@ -1470,6 +1482,13 @@
               (:ok payload) payload
               (:err message) (raise message)
           :schema $ quote $ Fn String (-> JsonValue)
+        'expect-some $ %{} 'CodeEntry
+          :code $ quote $ defn expect-some (label opt)
+            match opt
+              (:some v) v
+              (:none)
+                raise $ str "|Expected Some for " label
+          :schema $ quote $ Fn String (Option T) (-> T) (:generics T)
         'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             assert=
@@ -1491,7 +1510,7 @@
               assert= |fixture-id $ :id result
               assert= (genai.sdk/InteractionStatus :completed) (:status result)
               assert= (Some 0)
-                :total_tokens $ .unwrap $ :usage result
+                :total_tokens $ expect-some |usage $ :usage result
             assert= (Some 0)
               :totalTokens $ genai.sdk/normalize-count-tokens $ js-object (:totalTokens 0) (:cachedContentTokenCount 99)
             assert= None $ genai.sdk/make-search-tools false false
@@ -1512,15 +1531,15 @@
                     :cached_tokens_by_modality $ calcit.js/js-array $ js-object (:modality |image) (:tokens 2)
                     :output_tokens_by_modality $ calcit.js/js-array $ js-object (:modality |audio) (:tokens 3)
                     :tool_use_tokens_by_modality $ calcit.js/js-array $ js-object
-                usage $ .unwrap $ :usage result
-                input $ .unwrap $ .first
-                  .unwrap $ :input_tokens_by_modality usage
-                cached $ .unwrap $ .first
-                  .unwrap $ :cached_tokens_by_modality usage
-                output $ .unwrap $ .first
-                  .unwrap $ :output_tokens_by_modality usage
-                tool $ .unwrap $ .first
-                  .unwrap $ :tool_use_tokens_by_modality usage
+                usage $ expect-some |usage $ :usage result
+                input $ expect-some |input-first $ .first
+                  expect-some |input-modality $ :input_tokens_by_modality usage
+                cached $ expect-some |cached-first $ .first
+                  expect-some |cached-modality $ :cached_tokens_by_modality usage
+                output $ expect-some |output-first $ .first
+                  expect-some |output-modality $ :output_tokens_by_modality usage
+                tool $ expect-some |tool-first $ .first
+                  expect-some |tool-modality $ :tool_use_tokens_by_modality usage
               assert= (Some |text) (:modality input)
               assert= (Some 0) (:tokens input)
               assert= (Some |image) (:modality cached)
