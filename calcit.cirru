@@ -283,7 +283,7 @@
           :schema $ quote $ Fn (Option String) Bool (Option String)
             Fn BrowserFileHost (-> Unit) (:features :js-ffi)
             -> respo.schema/Component
-            :features :js-ffi
+            :features :io :js-ffi :state
         'event-first-file $ %{} 'CodeEntry
           :code $ quote $ defn event-first-file (event)
             let
